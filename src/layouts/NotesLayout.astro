@@ -196,7 +196,6 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
           heading.append(anchor);
         }
       });
-      if (location.hash) requestAnimationFrame(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView());
     })();
   </script>
 

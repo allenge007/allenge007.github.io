@@ -142,7 +142,8 @@
 .notes-prose h6 {
   position: relative;
   color: var(--ink);
-  scroll-margin-top: calc(var(--header-height) + 30px);
+  /* The root already reserves the main header and a reading gap. */
+  scroll-margin-top: var(--notes-toolbar-height, 0px);
 }
 .notes-prose h2 { margin: 3.1em 0 .9em; padding-top: .2em; font-size: calc(1.78rem * var(--notes-font-scale)); line-height: 1.32; }
 .notes-prose h3 { margin: 2.25em 0 .72em; font-size: calc(1.38rem * var(--notes-font-scale)); line-height: 1.42; }
@@ -464,7 +465,7 @@ details.note-admonition > summary { cursor: pointer; }
 }
 
 @media (max-width: 1180px) {
-  .notes-frame { display: block; width: min(900px, calc(100% - 40px)); padding-top: 22px; }
+  .notes-frame { --notes-toolbar-height: 51px; display: block; width: min(900px, calc(100% - 40px)); padding-top: 22px; }
   .notes-mobile-bar { display: flex; position: sticky; top: var(--header-height); z-index: 40; margin: 0 0 20px; padding-block: 6px; border-bottom: 1px solid var(--line); background: var(--page); }
   .notes-mobile-bar > button,
   .notes-mobile-bar > a,

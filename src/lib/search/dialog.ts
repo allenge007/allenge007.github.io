@@ -293,14 +293,16 @@ export function mountSearch(dialog: HTMLDialogElement) {
     if (row) select(Array.from(options.children).indexOf(row), false);
   });
   options.addEventListener('click', (event) => {
-    if (
-      (event.target as Element).closest('a') &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey
-    )
-      dialog.close();
+    const link = (event.target as Element).closest('a');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    dialog.close();
+    // Keep the native hash and Back button. Only a search selection should
+    // skip the long scroll, not ordinary links in the table of contents.
+    if (link.hash && link.pathname === location.pathname && link.search === location.search) {
+      const root = document.documentElement;
+      root.style.scrollBehavior = 'auto';
+      requestAnimationFrame(() => root.style.removeProperty('scroll-behavior'));
+    }
   });
   input.addEventListener('keydown', (event) => {
     if (event.isComposing || composing || event.keyCode === 229) return;

@@ -54,6 +54,11 @@ const searchKind = /^\/(en\/)?projects\/[^/]+\/$/.test(canonicalPath)
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f9fafb" />
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
     {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     {alternatePath && alternateLocale && (
@@ -98,6 +103,53 @@ const searchKind = /^\/(en\/)?projects\/[^/]+\/$/.test(canonicalPath)
         root.dataset.theme = theme;
         root.style.colorScheme = theme;
         document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#10141c' : '#f9fafb';
+      })();
+    </script>
+    <script is:inline>
+      (() => {
+        // Arrive at a search hit without scrolling through the chapters above it.
+        // Leave reloads and history traversal to native scroll restoration.
+        if (!location.hash) return;
+        const root = document.documentElement;
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+          root.style.scrollBehavior = 'auto';
+          addEventListener('pageshow', () => requestAnimationFrame(() => {
+            root.style.removeProperty('scroll-behavior');
+          }), { once: true });
+          return;
+        }
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        const expect = document.createElement('link');
+        expect.rel = 'expect';
+        expect.href = location.hash;
+        expect.setAttribute('blocking', 'render');
+        document.head.append(expect);
+        root.style.scrollBehavior = 'auto';
+        const landing = new AbortController();
+        const { signal } = landing;
+        const release = () => {
+          landing.abort();
+          root.style.removeProperty('scroll-behavior');
+        };
+        // Once the reader interacts, late font loads must never move them back.
+        for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+          addEventListener(event, release, { signal, passive: true, capture: true });
+        }
+        let transition;
+        addEventListener('pagereveal', (event) => { transition = event.viewTransition?.finished; }, { signal });
+        document.addEventListener('DOMContentLoaded', () => {
+          const target = document.getElementById(id);
+          if (!target) return release();
+          const align = () => target.scrollIntoView({ block: 'start', behavior: 'instant' });
+          align();
+          requestAnimationFrame(async () => {
+            await Promise.allSettled([document.fonts.ready, transition]);
+            if (signal.aborted) return;
+            align();
+            release();
+          });
+        }, { signal, once: true });
       })();
     </script>
     {measurementId && import.meta.env.PROD && (

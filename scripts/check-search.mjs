@@ -51,6 +51,18 @@ for (const locale of ['zh', 'en']) {
   assert.equal(merged[0].url, infra + '#heading-recall');
   assert.equal(merged.filter((row) => row.url.includes('ai-infra')).length, 1);
   assert.ok(merged.every((row) => row.url.startsWith('/')));
+  // A deep hit in a long note must keep its precise, once-encoded heading.
+  const note = '/notes/cs/os/chapter3/';
+  const anchor = '8-死锁恢复';
+  const section = {
+    title: '8. 死锁恢复',
+    url: note + '#' + encodeURIComponent(anchor),
+    excerpt: '<mark>死锁恢复</mark>',
+  };
+  const hit = { url: note, excerpt: section.excerpt, sub_results: [section] };
+  const deep = withFragments(entries, [], [hit], 'note', '死锁恢复');
+  assert.equal(deep[0]?.url, section.url);
+  assert.ok((await output(note + 'index.html')).includes('id="' + anchor + '"'));
   assert.deepEqual(
     withFragments(
       entries,
