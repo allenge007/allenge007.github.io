@@ -55,6 +55,7 @@
 html {
   background: var(--page);
   color-scheme: light;
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-height) + 22px);
   -webkit-font-smoothing: antialiased;
@@ -187,7 +188,6 @@ main { min-height: calc(100svh - var(--header-height) - 172px); }
 .not-found .hero-actions, .about-hero .hero-actions { margin-top: 30px; }
 
 /* Native document navigation still works when snapshots aren't available. */
-@view-transition { navigation: auto; }
 @media (prefers-reduced-motion: no-preference) {
   .site-header { view-transition-name: masthead; }
   ::view-transition-group(title-protein-studio),
