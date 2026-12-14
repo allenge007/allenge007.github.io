@@ -1,0 +1,126 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { orderProjects } from '../data/studies';
+import { studioEvents } from '../data/studio';
+import type { Locale } from '../../site.config';
+import StudioCase from './StudioCase.astro';
+import InfraCase from './InfraCase.astro';
+import InkStory from './InkStory.astro';
+import Icon from './Icon.astro';
+
+interface Props { project: CollectionEntry<'projects'>; locale: Locale }
+const { project, locale } = Astro.props;
+const { data } = project;
+const zh = locale === 'zh';
+const studio = data.caseStudy === 'studio';
+const features = orderProjects(await getCollection('projects', ({data})=>data.featured && data.slug!==project.data.slug));
+const next = features.find(entry=>entry.data.order>data.order) ?? features[0];
+const prefix = zh ? '/projects/' : '/en/projects/';
+const tests = 'https://github.com/allenge007/protein-studio/blob/d3cab0be70a7da576eeb6f22b5d7a14fa47fb0a3/src/dashboard/studio/src/studio.test.tsx';
+---
+<article class="feature-report">
+  <InkStory mode="detail" projects={[project]} locale={locale} />
+  <section class="section shell example" id="case" aria-labelledby="case-title">
+    <div>
+      <p class="section-kicker">{zh ? '案例演示' : 'Case study'}</p>
+      {studio ? <>
+        <h2 id="case-title">{zh ? '三个名字，一条记录' : 'Three names for one record'}</h2>
+        <p>
+          {zh ? '假设同一个结果在三次任务中分别叫 ' : 'Suppose the same result was recorded as '}
+          {studioEvents.map(({ alias }, i) => <>
+            {i === 0 ? '' : i === 1 ? (zh ? '、' : ', ') : (zh ? ' 和 ' : ' and ')}
+            <span class="alias">{alias}</span>
+          </>)}
+          {zh ? '。只看最近 6 小时，列表里有一个名字。把时间范围拉到 72 小时，三个名字都出现了。' : '. The last six hours contain one of those names. Widen the window to 72 hours and all three appear.'}
+        </p>
+        <p>{zh ? '如果按名字计数，扩大时间范围就像多出了两个结果。工作台把“出现几次”和“有几条独立记录”分开统计，保留每一次出现的时间和来源。' : 'Counting names would suggest two extra results. The workspace reports appearances and unique records separately, preserving the time and source of each appearance.'}</p>
+      </> : <>
+        <h2 id="case-title">{zh ? '同样在排队，原因会变' : 'One symptom, two causes'}</h2>
+        <p>{data.outcome[locale]}</p>
+        <p>{zh ? '第二次如果仍有名额，旧结论就解释不了这次排队。下面两种情境的空闲显存一样，差别在于并发名额和运行环境。' : 'The next time, free slots would rule out the old explanation. These two cases have the same amount of free memory, but the number of open slots and the state of the runtime differ.'}</p>
+      </>}
+    </div>
+    <figure>
+      {studio ? <StudioCase locale={locale}/> : <InfraCase locale={locale}/>}
+      <figcaption>{studio
+        ? (zh ? '切换时间范围，可以对照纳入统计的记录。划线表示不在当前时间段内。' : 'Change the window to compare records. Crossed-out rows fall outside it.')
+        : (zh ? '切换两种情境，对照同一现象背后的不同限制。数值为示意。' : 'Compare the constraints in both cases. The numbers are illustrative.')}</figcaption>
+    </figure>
+  </section>
+  <section class="section shell decisions" aria-labelledby="choice">
+    <header>
+      <p class="section-kicker">{zh ? '设计取舍' : 'Design notes'}</p>
+      <h2 id="choice">{studio ? (zh ? '刷新失败时，页面应该显示什么？' : 'What if a refresh fails?')
+        : (zh ? '哪些信息值得长期保留？' : 'What should persist?')}</h2>
+    </header>
+    <div>
+      {studio ? <>
+        <p>{zh ? '如果设备状态请求超时，直接把数字清零，读者可能会误以为所有任务都停了。如果悄悄沿用旧数字，读者又会以为数据仍然是最新的。' : 'When a status request times out, showing zero can suggest that all jobs stopped. Quietly keeping the previous numbers can make stale data look current.'}</p>
+        <p>{zh ? '我的做法是保留上一次成功读取的快照，在受影响的区域标出数据可能过期。即使其他区域刷新成功，或读者切到别页再回来，这条提醒也要保留到相应数据恢复。' : 'I keep the last successful snapshot and flag the affected area as stale. A successful refresh elsewhere or a trip to another view must not clear that warning.'}</p>
+        <p>{zh ? '我把这两种情况写进了界面测试。改动布局或数据请求时，可以单独检查这条提醒是否仍然可靠。' : 'I added interface tests for both cases. When the layout or data requests change, I can check that the warning still behaves correctly.'}</p>
+        <div class="sources">
+          <a class="text-link" href={tests+'#L840-L982'}>{zh ? '查看刷新失败测试' : 'See stale-state tests'}<Icon name="out" size={16}/></a>
+          <a class="text-link" href={tests+'#L577-L812'}>{zh ? '查看时间范围测试' : 'See time-window tests'}<Icon name="out" size={16}/></a>
+        </div>
+      </> : <>
+        <p>{zh ? '我把“哪些情况值得再查一次”写进短记忆，把推理过程和证据留给笔记。运行名额、设备状态这些随时会变的信息，每次都要重新查。' : 'I put the cue to investigate in a short memory and keep the reasoning and evidence in a note. Values like slot counts or device status change often enough to warrant a fresh check.'}</p>
+        <h3>{zh ? '推荐可以帮忙找路' : 'A suggestion is a starting point'}</h3>
+        <p>{zh ? 'Horon 会记录同一会话中条目的阅读顺序。如果我读完排队笔记后经常查租约，后者就可能被推荐出来。新项目没有足够的阅读历史时，这里可以是空的。' : 'Horon tracks the order in which notes are consulted in a session. If I often read about leases after queues, it can suggest the lease note next. A new project may have too little history to suggest anything.'}</p>
+        <h3>{zh ? '换助手时，资料留在哪里' : 'Where the work lives'}</h3>
+        <p>{zh ? 'Hefu 里的原文是本地 Markdown 文件，我可以直接打开修改。新助手接入后，仍需主动检索和阅读相关条目。夜间整理可以更新摘要，记忆的改动则可以单独审阅和回滚。' : 'My sources in Hefu are local Markdown files that I can open and edit. A new assistant needs access and must retrieve the relevant notes. Nightly reviews can refresh summaries, while memory changes can be inspected and rolled back separately.'}</p>
+      </>}
+    </div>
+  </section>
+  <nav class="shell onward" data-pagefind-ignore aria-label={zh ? '继续探索' : 'Explore further'}>
+    <a class="back-link" href={prefix}><Icon name="left" />{zh ? '所有项目' : 'All projects'}</a>
+    {next && <a class="next" href={prefix + next.data.slug + '/'}>
+      <span>{zh ? '继续阅读' : 'Read next'}</span>
+      {next.data.title[locale]} <Icon name="right" size={28} />
+    </a>}
+  </nav>
+</article>
+
+<script>
+  import { followOptions } from '../lib/scroll-example';
+  document.querySelectorAll<HTMLElement>('.feature-report [data-example]').forEach(followOptions);
+</script>
+
+<style>
+  .example,.decisions { display: grid; grid-template-columns: 37% minmax(0,1fr); gap: 9%; }
+  .example { align-items: center; }
+  .alias { white-space: nowrap; }
+  .example h2,.decisions h2 { font-size: clamp(1.9rem,2.9vw,3rem); line-height: 1.36; margin: 0 0 .7em; text-wrap: balance; }
+  .decisions h3 { margin: 1.9em 0 .55em; font-size: 1.22rem; line-height: 1.5; }
+  .example > div p:not(.section-kicker),.decisions > div p { font-size: clamp(1rem,1.18vw,1.17rem); max-width: 37em; line-height: 1.95; color: var(--ink-soft); text-wrap: pretty; }
+  .example p:last-child,.decisions p:last-child { margin-bottom: 0; }
+  .sources { display: flex; flex-wrap: wrap; gap: 10px 25px; margin-top: 20px; }
+  .sources .text-link { color: var(--blue); }
+  .example figcaption { font-size: .86rem; line-height: 1.76; margin-top: 1.2em; color: var(--muted); }
+  .example :global(.demo) { border-block: 1px solid var(--line); padding: clamp(18px,3vw,40px); background: var(--surface-raised); font-size: .96rem; }
+  .example :global(.demo header) { display: flex; gap: 1em; align-items: baseline; justify-content: space-between; margin-bottom: 24px; }
+  .example :global(.demo header span:last-child) { color: var(--muted); font-size: .83rem; }
+  .example :global(.demo-name) { font: 515 1.5rem/1.2 var(--serif); letter-spacing: -.035em; }
+  .example :global(fieldset) { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .example :global(.options) { display: flex; gap: 10px; border-bottom: 1px solid var(--line); }
+  .example :global(label) { display: block; position: relative; cursor: pointer; color: var(--muted); }
+  .example :global(label input) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  .example :global(label span) { display: block; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px clamp(13px,2vw,24px); font-size: .91rem; }
+  .example :global(input:checked + span) { color: var(--blue); border-color: currentColor; }
+  .example :global(input:focus-visible + span) { outline: 2px solid var(--focus); }
+  .example :global(.demo .result) { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; margin: 0; color: var(--ink-soft); padding-top: 18px; border-top: 1px solid var(--line); font-size: .91rem; }
+  .example :global(.result strong) { color: var(--blue); font-weight: 550; font-size: 1rem; }
+  @media(max-width:860px){
+    .example,.decisions { grid-template-columns: minmax(0,1fr); gap: 28px; }
+    .decisions h2 { margin: 0; }
+    .example :global(.demo) { font-size: .9rem; }
+    .example :global(.demo-name) { font-size: 1.3rem; }
+  }
+  .onward { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-block: 48px; border-top: 1px solid var(--line); }
+  .next { font: 450 clamp(1.8rem, 3.6vw, 4.1rem)/1.3 var(--serif); letter-spacing: -.045em; text-decoration: none; }
+  .next:hover { color: var(--blue); }
+  .next span { display: block; margin-bottom: 7px; font: .8rem/1.6 var(--font-body); letter-spacing: 0; color: var(--muted); }
+  .next :global(svg) { vertical-align: middle; margin-bottom: .15em; }
+  @media (max-width: 760px) {
+    .onward { flex-wrap: wrap; }
+  }
+</style>

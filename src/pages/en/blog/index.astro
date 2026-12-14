@@ -8,11 +8,11 @@ const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a,
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
 ---
 <BaseLayout locale="en" title="Writing" description="Technical writing, coursework, and everyday notes, kept in their original language." alternatePath="/blog/" alternateLocale="zh">
-  <PageIntro locale="en" kicker="Writing" title="Technical Notes & Everyday Writing" description="I leave each post in the language it was written in rather than forcing a translation for the bilingual interface." />
+  <PageIntro locale="en" kicker="Journal" title="Writing" description="Finals, takeout and the occasional Guangzhou downpour. Each piece is in its original language." />
   <nav class="tag-cloud shell" aria-label="Post tags">
     {tags.map((tag) => <a href={`/blog/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}
   </nav>
   <section class="listing-section shell post-listing" aria-label="Post list">
-    {posts.map((post, index) => <PostCard post={post} locale="en" featured={index === 0} />)}
+    {posts.map((post) => <PostCard post={post} locale="en" />)}
   </section>
 </BaseLayout>

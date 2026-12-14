@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import type { Locale } from '../../site.config';
+import { orderProjects, projectHeading } from '../data/studies';
+import InkDrawing from './InkDrawing.astro';
+import ProjectCard from './ProjectCard.astro';
+import Icon from './Icon.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+const projects = orderProjects(await getCollection('projects'));
+const features = projects
+  .filter(({ data }) => data.featured)
+  .map(({ data }) => ({ data, display: projectHeading(data, locale) }));
+const older = projects.filter(({ data }) => !data.featured);
+---
+<div class="shell projects">
+  <header>
+    <h1>{zh ? '项目' : 'Projects'} {zh && <em lang="en">Projects</em>}</h1>
+    {older.length > 0 && <a class="text-link" href="#archive">{zh ? '过往项目' : 'Earlier work'} <Icon name="down" size={16} /></a>}
+  </header>
+  {features.length > 0 && <section class="highlights" aria-label={zh ? '近期项目' : 'Recent projects'}>
+    {features.map(({ data, display }, i) => (
+      <a class="highlight" href={(zh ? '' : '/en') + '/projects/' + data.slug + '/'}>
+        <div class="artwork"><InkDrawing locale={locale} view={data.illustration ?? 'notebook'} /></div>
+        <p class="section-kicker">{String(i + 1).padStart(2, '0')}　/　{display.label}</p>
+        <h2 style={'view-transition-name: title-' + data.slug}>{display.name} <Icon name="out" size={25}/></h2>
+        <p>{data.summary[locale]}</p>
+      </a>
+    ))}
+  </section>}
+
+  {older.length > 0 && <section id="archive" class="section">
+    <div class="section-heading"><h2>{zh ? '过往项目' : 'Earlier work'}{zh && <em lang="en">Archive</em>}</h2></div>
+    {older.map(project => <ProjectCard project={project} locale={locale} />)}
+  </section>}
+</div>
+
+<style>
+  header { display: flex; justify-content: space-between; align-items: baseline; padding-block: clamp(48px,6vw,94px) 30px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: clamp(2.6rem,4.4vw,4.4rem); margin-bottom: 0; }
+  h1 em { color: var(--muted); font: italic 390 .48em/1 var(--serif); margin-left: .4em; }
+  .highlights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(42px, 5vw, 80px) 8%; padding: 32px 0 clamp(75px,8vw,120px); }
+  .highlight { text-decoration: none; display: block; overflow-wrap: anywhere; }
+  .artwork { width: min(79%, 460px); margin: 0 auto 28px; transition: transform .65s cubic-bezier(.22,.65,.25,1); }
+  .highlight:is(:hover,:focus-visible) .artwork { transform: scale(1.05) rotate(-2deg); }
+  .highlight h2 { font: 445 clamp(2.45rem,4.1vw,4.35rem)/1 var(--serif); letter-spacing: -.04em; display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; transition: color .25s; }
+  .highlight:is(:hover,:focus-visible) h2 { color: var(--blue); }
+  .highlight h2 :global(svg) { margin-bottom: 6px; }
+  .highlight > p:last-child { color: var(--ink-soft); max-width: 32em; font-size: 1.04rem; text-wrap: balance; }
+  .section-kicker { margin-bottom: 13px; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .artwork :global(.drawing) { animation: focus-in linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+      @keyframes focus-in { from { transform: translateY(15px) rotate(5deg) scale(.92); opacity: .4; } to { transform: none; opacity: 1; } }
+    }
+  }
+  @media (max-width: 760px) {
+    .highlights { grid-template-columns: minmax(0,1fr); gap: 36px; }
+    .highlight + .highlight { border-top: 1px solid var(--line); padding-top: 34px; }
+    .artwork { width: min(90%, 380px); }
+  }
+  @media (max-width: 420px) { h1 em { display: none; } }
+</style>

@@ -30,7 +30,7 @@ metrics:
     label: { zh: Flash 确认集正确, en: Flash confirm correct }
   - value: "+2.000"
     label: { zh: 两阶段平均效用增益, en: two-stage utility gain }
-featured: true
+featured: false
 image: /project-media/geosketch/construction-examples.png
 imageAlt:
   zh: GeoSketch 中通过几何约束验证的辅助构造

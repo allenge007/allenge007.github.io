@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" fill="none" stroke="#305ee6" stroke-width="3">
+  <style>@media(prefers-color-scheme:dark){svg{stroke:#85a6ff}}</style>
+  <ellipse rx="8" ry="17" transform="rotate(20)" />
+  <ellipse rx="8" ry="17" transform="rotate(80)" />
+  <ellipse rx="8" ry="17" transform="rotate(140)" />
+</svg>

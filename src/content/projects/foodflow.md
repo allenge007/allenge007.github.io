@@ -30,7 +30,7 @@ metrics:
     label: { zh: KG + Batch 平均 ETA, en: KG + Batch mean ETA }
   - value: "0.5697"
     label: { zh: 当前最高平均平台效用, en: best mean platform utility }
-featured: true
+featured: false
 image: /project-media/foodflow/foodflow-dispatch-light.jpg
 imageDark: /project-media/foodflow/foodflow-dispatch-dark.jpg
 imageAlt:
@@ -102,10 +102,7 @@ KG-Tripartite 还会建立时间衰减的品类、区域和价位兴趣路径，
 
 相对 Popular + Nearest，KG + Batch 的平均 ETA 下降约 53.8%，超时率从 54.2% 降到 3.48%，平台效用由 0.3998 提升到 0.5697。部分策略的置信区间重叠，因此准确表述是“当前均值最高”，而不是“统计显著全面优于”。
 
-<figure>
-  <img src="/project-media/foodflow/pareto_recall_utility.png" alt="FoodFlow Recall 与平台效用 Pareto 图" loading="lazy">
-  <figcaption>推荐准确率与系统效用形成 Pareto 关系；把离线前沿继续放入履约仿真后，策略排序会发生变化。</figcaption>
-</figure>
+推荐表按模型统计 Recall，履约表按推荐与调度的组合统计平台效用。两张表的比较单位不同，不能直接配对。
 
 ## 路径插单只在容量压力下体现价值
 

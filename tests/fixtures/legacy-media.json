@@ -1,0 +1,239 @@
+{
+  "description": "Pinned SHA-256 digests for public historical media paths. Paths reflect the old deployed URLs and retained /My_Blog aliases.",
+  "files": [
+    {
+      "source": "src/assets/photos/may-rain.jpg",
+      "sha256": "cd868017c651e9033b76bbdf408a18ab94a35c33ac17e3ad7c8a262bc4d56bda",
+      "paths": [
+        "blog/fig/5.23(1).jpg",
+        "My_Blog/blog/fig/5.23(1).jpg"
+      ]
+    },
+    {
+      "source": "src/assets/photos/after-rain.jpg",
+      "sha256": "42576faa753de9ea792c1c118484a38d4756300787e0fa7d4ec55a4a83716c13",
+      "paths": [
+        "blog/fig/5.23(2).jpg",
+        "My_Blog/blog/fig/5.23(2).jpg"
+      ]
+    },
+    {
+      "source": "src/assets/photos/cloud-break.jpg",
+      "sha256": "ca9755b7ee2b2d5c3b9be2dd6d23a7c2c3a0f8c7e9e18fd03918d27bdacbaccf",
+      "paths": [
+        "blog/fig/20250611(1).jpg",
+        "My_Blog/blog/fig/20250611(1).jpg"
+      ]
+    },
+    {
+      "source": "src/assets/photos/june-rain.jpg",
+      "sha256": "802dd6bdb96c6d6208d4cb9e94193134f0214e81eb52bdabe69b53c68edf7890",
+      "paths": [
+        "blog/fig/20250611(2).jpg",
+        "My_Blog/blog/fig/20250611(2).jpg"
+      ]
+    },
+    {
+      "source": "src/assets/photos/june-clearing.jpg",
+      "sha256": "d733c1c78a63cd31652cab605c9726822b6e3911aea909ee463ab267b8d606d4",
+      "paths": [
+        "blog/fig/20250611(3).jpg",
+        "My_Blog/blog/fig/20250611(3).jpg"
+      ]
+    },
+    {
+      "source": "src/assets/brand/oh-boy.png",
+      "sha256": "9c2af93c8e387d8cf06b4fdebefaaca54dfded689634dbc0bebb8d8f1237e22a",
+      "paths": [
+        "assets/oh_boy.png",
+        "My_Blog/assets/oh_boy.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/ai/code_minmaxtree.py",
+      "sha256": "4dcd8addaf1e818d9b93d3c050b46c51fd771b6489201f9712142c7422fc55bb",
+      "paths": [
+        "notes/cs/ai/code_minmaxtree.py",
+        "cs/ai/code_minmaxtree.py",
+        "My_Blog/cs/ai/code_minmaxtree.py"
+      ]
+    },
+    {
+      "source": "src/content/notes/math/optimization_theory/test.tex",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "paths": [
+        "notes/math/optimization_theory/test.tex",
+        "math/optimization_theory/test.tex",
+        "My_Blog/math/optimization_theory/test.tex"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/ai/fig/8digit.png",
+      "sha256": "b0d303930aea87a153de1c3af38f422c7def28f4da9edc177e6fe5b950481575",
+      "paths": [
+        "cs/ai/fig/8digit.png",
+        "My_Blog/cs/ai/fig/8digit.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/ai/fig/8digit-2.png",
+      "sha256": "043648ed2c6a2e659bfc313e395b987b36216302aa964bac525b4f3aaaf7c241",
+      "paths": [
+        "cs/ai/fig/8digit-2.png",
+        "My_Blog/cs/ai/fig/8digit-2.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/ai/fig/minimax_tree_before.png",
+      "sha256": "d7cb5da6c09ebaae7bb3a200c258bbd73403c0fa75a81bbb8f0c7fb799846c0a",
+      "paths": [
+        "cs/ai/fig/minimax_tree_before.png",
+        "My_Blog/cs/ai/fig/minimax_tree_before.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/ai/fig/minimax_tree_after_ab.png",
+      "sha256": "3e297ac2a8b7be66ae4802b802473ede0d92c531c6f4c7a911e723f779e9035b",
+      "paths": [
+        "cs/ai/fig/minimax_tree_after_ab.png",
+        "My_Blog/cs/ai/fig/minimax_tree_after_ab.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/ai/fig/bayesian.png",
+      "sha256": "15a8f871ad70d9531b540169a87a3ae80614a22b490b8b02ce8a2dfcb7bab764",
+      "paths": [
+        "cs/ai/fig/bayesian.png",
+        "My_Blog/cs/ai/fig/bayesian.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/ai/fig/net.png",
+      "sha256": "e9b497d0fffabd3f4f1c56c96b0139f36249fd1cf04bdf5cb02d132477194e4b",
+      "paths": [
+        "cs/ai/fig/net.png",
+        "My_Blog/cs/ai/fig/net.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/ai/fig/rnn.png",
+      "sha256": "e526de4a4c03c85df33610a2ddd77c6672f9906833ebe27d74756e7966e9df4f",
+      "paths": [
+        "cs/ai/fig/rnn.png",
+        "My_Blog/cs/ai/fig/rnn.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/ai/fig/RL.png",
+      "sha256": "9c1e58d6ff77787525c526bf6800fde02c00f5f975186139bb77cdc7be5eabb9",
+      "paths": [
+        "cs/ai/fig/RL.png",
+        "My_Blog/cs/ai/fig/RL.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/process1.png",
+      "sha256": "2d43c27de1269b30e36c99f4db204f4caca61fefc99effe217d014bf9f7c1f98",
+      "paths": [
+        "cs/os/fig/process1.png",
+        "My_Blog/cs/os/fig/process1.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/disk.png",
+      "sha256": "185e23b90f384468071ce340987eb8ca7d3718a252161eb912f35e104416b184",
+      "paths": [
+        "cs/os/fig/disk.png",
+        "My_Blog/cs/os/fig/disk.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-structure.png",
+      "sha256": "ca6493275f6a3ce3e06cd3c173c2b1c07b864d7fd7c30a2ab999569f040c074d",
+      "paths": [
+        "cs/os/fig/io-structure.png",
+        "My_Blog/cs/os/fig/io-structure.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-bus.png",
+      "sha256": "f5ff156c43782a28536dea0b51f08cf12bb179c96e9b8a7004e0196c9b6cdc2d",
+      "paths": [
+        "cs/os/fig/io-bus.png",
+        "My_Blog/cs/os/fig/io-bus.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-total.png",
+      "sha256": "446e951d6b98eb91cb862854408a05ef58fa0b04f920c128837d8413b46f46b0",
+      "paths": [
+        "cs/os/fig/io-total.png",
+        "My_Blog/cs/os/fig/io-total.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-interrupt.png",
+      "sha256": "4d043d2b0628976a5e84f1514a05f1da49e64c94a0ad074221f11728b4c10927",
+      "paths": [
+        "cs/os/fig/io-interrupt.png",
+        "My_Blog/cs/os/fig/io-interrupt.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/dma.png",
+      "sha256": "32c1a5ac22a29ae29c223b47790d30a363c9cc9c405233af064999c00bd7589b",
+      "paths": [
+        "cs/os/fig/dma.png",
+        "My_Blog/cs/os/fig/dma.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-life.png",
+      "sha256": "81ce82e8c2d0f91a6616627c4e9aa1dc49a3d6061abbd766e17e3d57c6a1db87",
+      "paths": [
+        "cs/os/fig/io-life.png",
+        "My_Blog/cs/os/fig/io-life.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-cmp.png",
+      "sha256": "a3bea289f6ee64f2b8d8d00bbc84984f7411deb98fdc9051c93d5c85e0b7578d",
+      "paths": [
+        "cs/os/fig/io-cmp.png",
+        "My_Blog/cs/os/fig/io-cmp.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-kernel.png",
+      "sha256": "40c58fbfe41d5799820812461af5c103ea35827f9a6189b303f6f6cae40bb7f6",
+      "paths": [
+        "cs/os/fig/io-kernel.png",
+        "My_Blog/cs/os/fig/io-kernel.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-exec.png",
+      "sha256": "9bcbfdb600d850bde10622dbb6ce6fc54ea36ea3eade0ba64aa318c76e609819",
+      "paths": [
+        "cs/os/fig/io-exec.png",
+        "My_Blog/cs/os/fig/io-exec.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-unix.png",
+      "sha256": "b5b8ed063361f0ac3c591907d3191b113a92d85cfaf555084657cebd76f5b62f",
+      "paths": [
+        "cs/os/fig/io-unix.png",
+        "My_Blog/cs/os/fig/io-unix.png"
+      ]
+    },
+    {
+      "source": "src/content/notes/cs/os/fig/io-stream.png",
+      "sha256": "30b33a6b2102124bcc2a472fcf8d87cb7f836b77204c12e53665c4301cbefc48",
+      "paths": [
+        "cs/os/fig/io-stream.png",
+        "My_Blog/cs/os/fig/io-stream.png"
+      ]
+    }
+  ]
+}

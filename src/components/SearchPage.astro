@@ -1,23 +1,29 @@
 ---
 import type { Locale } from '../../site.config';
+import '../styles/search.css';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 ---
 <section class="search-page shell reading-shell">
-  <header class="page-intro search-intro" data-reveal>
-    <p class="section-kicker">Search</p>
-    <h1>{locale === 'zh' ? '文章、项目与 Notes 检索' : 'Search Writing, Projects & Notes'}</h1>
-    <p>{locale === 'zh' ? 'Pagefind 把文章、项目与 Notes 放进同一份索引；Notes 入口另提供仅检索课程笔记的筛选视图。' : 'Pagefind searches writing, projects, and Notes together; the Notes section also provides a filtered notes-only view.'}</p>
+  <header class="page-intro search-intro">
+    <h1>{locale === 'zh' ? '全站搜索' : 'Search'}</h1>
+    <p>{locale === 'zh' ? '搜索项目、文章与笔记，或' : 'Find projects and essays, or '}
+      <a href="/notes/search/">{locale === 'zh' ? '只搜课程笔记' : 'search course notes only'}</a>{locale === 'zh' ? '。' : '.'}</p>
   </header>
   <div id="pagefind-search" class="pagefind-host" aria-live="polite">
     <p data-search-status>{locale === 'zh' ? '正在加载搜索索引…' : 'Loading the search index…'}</p>
+    <noscript>{locale === 'zh' ? '搜索需要 JavaScript。也可以直接浏览' : 'Search requires JavaScript. You can still browse '}
+      <a href={locale === 'zh' ? '/projects/' : '/en/projects/'}>{locale === 'zh' ? '项目' : 'projects'}</a> ·
+      <a href={locale === 'zh' ? '/blog/' : '/en/blog/'}>{locale === 'zh' ? '写作' : 'writing'}</a> ·
+      <a href="/notes/">{locale === 'zh' ? '笔记' : 'notes'}</a>
+    </noscript>
   </div>
 </section>
 
 <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
 <script is:inline src="/pagefind/pagefind-ui.js"></script>
 <script is:inline define:vars={{ locale }}>
-  window.addEventListener('DOMContentLoaded', async () => {
+  const initializeSearch = () => {
     const host = document.querySelector('#pagefind-search');
     const status = host?.querySelector('[data-search-status]');
     try {
@@ -29,7 +35,7 @@ const { locale } = Astro.props;
         showImages: false,
         resetStyles: false,
         translations: locale === 'zh' ? {
-          placeholder: '搜索文章、项目与 Notes',
+          placeholder: '搜索项目、文章与笔记',
           zero_results: '没有找到“[SEARCH_TERM]”',
           many_results: '找到 [COUNT] 条结果',
           one_result: '找到 1 条结果',
@@ -42,5 +48,17 @@ const { locale } = Astro.props;
         ? '搜索索引仅在完整生产构建后可用。'
         : 'The index is available after a full production build.'}</p>`;
     }
-  });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initializeSearch, { once: true });
+  else initializeSearch();
 </script>
+
+<style>
+  .search-page { padding-block: clamp(32px, 5vw, 64px) 100px; }
+  .search-intro { width: 100%; padding: 0 0 29px; border: 0; }
+  .search-intro h1 { max-width: 14ch; font-size: clamp(2.2rem, 5vw, 3.8rem); }
+  .search-intro > p:last-child { font-size: 1rem; }
+  .pagefind-host { min-height: 220px; }
+  .pagefind-host > p { color: var(--muted); font-size: .92rem; }
+  .search-intro a { color: var(--blue); }
+</style>

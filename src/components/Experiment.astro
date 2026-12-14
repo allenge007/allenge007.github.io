@@ -1,0 +1,12 @@
+---
+import type { Locale } from '../../site.config';
+import GeoSketch from './experiments/GeoSketch.astro';
+import FoodFlow from './experiments/FoodFlow.astro';
+import Retrieval from './experiments/Retrieval.astro';
+
+interface Props { slug: string; locale: Locale }
+const { slug, locale } = Astro.props;
+---
+{slug === 'geosketch-cot' && <GeoSketch locale={locale} />}
+{slug === 'foodflow' && <FoodFlow locale={locale} />}
+{slug === 'idagent' && <Retrieval locale={locale} />}

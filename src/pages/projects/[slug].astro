@@ -9,6 +9,6 @@ export async function getStaticPaths() {
 }
 const { project } = Astro.props;
 ---
-<BaseLayout locale="zh" title={project.data.title.zh} description={project.data.summary.zh} alternatePath={`/en/projects/${project.data.slug}/`} alternateLocale="en">
+<BaseLayout locale="zh" title={project.data.title.zh} description={project.data.summary.zh} shareImage={project.data.shareImage} alternatePath={`/en/projects/${project.data.slug}/`} alternateLocale="en">
   <ProjectDetail project={project} locale="zh" />
 </BaseLayout>

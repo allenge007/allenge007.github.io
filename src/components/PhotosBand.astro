@@ -1,46 +1,82 @@
 ---
 import { Picture } from 'astro:assets';
-import { selectPhotos, type PhotoManifestItem } from '../data/photos';
+import { photos, type PhotoManifestItem } from '../data/photos';
 import type { Locale } from '../../site.config';
-
-interface Props {
-  locale: Locale;
-  items?: PhotoManifestItem[];
-}
-
-const { locale, items = selectPhotos('band') } = Astro.props;
+import Icon from './Icon.astro';
+interface Props { locale: Locale; items?: PhotoManifestItem[] }
+const { locale, items = photos } = Astro.props;
+const zh = locale === 'zh';
+const format = (n: number) => String(n).padStart(2, '0');
 ---
-
-<section class="photo-section section shell" data-reveal aria-labelledby="photo-heading">
-  <div class="section-heading compact-heading">
-    <div>
-      <p class="section-kicker">Field Notes</p>
-      <h2 id="photo-heading">{locale === 'zh' ? '校园与城市记录' : 'Campus & City Observations'}</h2>
-    </div>
-    <p>{locale === 'zh' ? '不做摄影作品集，只留下一些天气、街道与校园里的偶遇。' : 'Not a photo portfolio—just weather, streets, and things noticed around campus.'}</p>
-  </div>
-
+<aside class="photographs" aria-label={zh ? '随手拍' : 'Photographs'} data-pagefind-ignore>
   {items.length > 0 ? (
-    <div class="photo-band">
-      {items.map((photo, index) => (
-        <figure class:list={['photo-tile', index === 0 && 'photo-tile-wide']} data-image-shell>
-          <Picture
-            src={photo.src}
-            alt={photo.alt[locale]}
-            widths={[420, 720, 1080]}
-            sizes={index === 0 ? '(max-width: 760px) 92vw, 48vw' : '(max-width: 760px) 72vw, 25vw'}
-            formats={['avif', 'webp']}
-            fallbackFormat="webp"
-            loading="lazy"
-            data-fallback-image
-          />
-          <figcaption><span>{String(index + 1).padStart(2, '0')}</span>{photo.caption[locale]}</figcaption>
-        </figure>
-      ))}
+    <div class="album" data-album>
+      <div class="strip" tabindex="0" role="group" aria-label={zh ? '照片，可左右滑动' : 'Photographs, swipe or scroll horizontally'}>
+        {items.map((photo) => (
+          <figure data-image-shell>
+            <Picture src={photo.src} alt={photo.alt[locale]} widths={[480, 860, 1440]}
+              sizes="(max-width: 760px) 89vw, (max-width: 1300px) 40vw, 550px"
+              formats={['avif','webp']} fallbackFormat="webp" loading="lazy" data-fallback-image data-zoom />
+            <figcaption>{photo.caption[locale]}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="album-controls" hidden>
+        <span aria-live="polite" aria-atomic="true">
+          <span class="sr-only" data-caption>{items[0].caption[locale]}</span>
+          <span data-index>01</span> / {format(items.length)}
+        </span>
+        <button type="button" data-back aria-label={zh ? '上一张照片' : 'Previous photograph'}><Icon name="left" /></button>
+        <button type="button" data-forward aria-label={zh ? '下一张照片' : 'Next photograph'}><Icon name="right" /></button>
+      </div>
     </div>
   ) : (
-    <div class="photo-empty" role="img" aria-label={locale === 'zh' ? '冷色渐变照片占位' : 'Cool gradient photo fallback'}>
-      <span>{locale === 'zh' ? '照片整理中，先留一片蓝。' : 'Photos are being sorted. A little blue for now.'}</span>
-    </div>
+    <p class="photo-empty">{zh ? '照片整理中。' : 'Sorting through photographs.'}</p>
   )}
-</section>
+</aside>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-album]').forEach(album => {
+    const strip = album.querySelector<HTMLElement>('.strip')!;
+    const photos = strip.querySelectorAll('figure');
+    if (photos.length < 2) return;
+    let index = 0;
+    const select = (step: number) => {
+      const next = (index + step + photos.length) % photos.length;
+      strip.scrollTo({ left: next * strip.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    };
+    const sync = () => {
+      const next = Math.min(photos.length - 1, Math.max(0, Math.round(strip.scrollLeft / strip.clientWidth)));
+      if (next === index) return;
+      index = next;
+      album.querySelector('[data-index]')!.textContent = String(index + 1).padStart(2,'0');
+      album.querySelector('[data-caption]')!.textContent = photos[index].querySelector('figcaption')!.textContent;
+    };
+    strip.addEventListener('scroll', sync, { passive: true });
+    strip.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      select(e.key === 'ArrowLeft' ? -1 : 1);
+    });
+    album.querySelector('[data-back]')!.addEventListener('click', () => select(-1));
+    album.querySelector('[data-forward]')!.addEventListener('click', () => select(1));
+    album.querySelector<HTMLElement>('.album-controls')!.hidden = false;
+  });
+</script>
+
+<style>
+  .photographs { min-width: 0; }
+  .album { position: relative; }
+  .strip { display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-inline: contain; }
+  .album:has(.album-controls:not([hidden])) .strip { scrollbar-width: none; }
+  .strip figure { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+  .strip :global(:is(picture, img, .zoom-open)) { width: 100%; aspect-ratio: 1.28; height: auto; border-radius: 5px; object-fit: cover; }
+  figcaption { padding: 17px 130px 0 0; color: var(--muted); line-height: 1.55; font-size: .88rem; min-height: 52px; }
+  .album-controls { position: absolute; bottom: 4px; right: -7px; width: 125px; height: 40px; display: flex; align-items: center; color: var(--muted); font: .76rem/1 var(--mono); }
+  .album-controls > span { margin-right: auto; }
+  button { display: grid; place-items: center; border: 0; background: none; height: 38px; width: 33px; padding: 0; }
+  button:hover { color: var(--blue); }
+  @media (min-width: 761px) and (max-width: 1050px) {
+    .strip :global(:is(picture, img, .zoom-open)) { aspect-ratio: .9; }
+  }
+</style>

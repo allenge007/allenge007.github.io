@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, readdir, stat, unlink } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 const root = process.cwd();
 const sourceCname = join(root, 'docs', 'CNAME');
@@ -14,15 +15,27 @@ if (cname !== expectedDomain) {
 await mkdir(join(root, 'dist'), { recursive: true });
 await copyFile(sourceCname, outputCname);
 
-const attachments = [
-  ['src/content/notes/cs/ai/code_minmaxtree.py', 'dist/notes/cs/ai/code_minmaxtree.py'],
-  ['src/content/notes/math/optimization_theory/test.tex', 'dist/notes/math/optimization_theory/test.tex'],
-  ['src/content/notes/cs/ai/code_minmaxtree.py', 'dist/My_Blog/cs/ai/code_minmaxtree.py'],
-  ['src/content/notes/math/optimization_theory/test.tex', 'dist/My_Blog/math/optimization_theory/test.tex'],
-];
-for (const [source, destination] of attachments) {
-  await mkdir(join(root, destination, '..'), { recursive: true });
-  await copyFile(join(root, source), join(root, destination));
+let compatibilityBytes = 0;
+async function copyCompatibilityFile(sourceRelative, destinationRelative) {
+  const source = join(root, sourceRelative);
+  const destination = join(root, 'dist', destinationRelative);
+  await mkdir(dirname(destination), { recursive: true });
+  await copyFile(source, destination);
+  compatibilityBytes += (await stat(source)).size;
+}
+
+const legacyMedia = JSON.parse(await readFile(join(root, 'tests', 'fixtures', 'legacy-media.json'), 'utf8'));
+const requiredCompatibilityFiles = [];
+for (const { source, sha256, paths } of legacyMedia.files) {
+  const sourceBytes = await readFile(join(root, source));
+  const actualHash = createHash('sha256').update(sourceBytes).digest('hex');
+  if (actualHash !== sha256) {
+    throw new Error(`Legacy media source changed: ${source} (expected ${sha256}, received ${actualHash}).`);
+  }
+  for (const destination of paths) {
+    await copyCompatibilityFile(source, destination);
+    requiredCompatibilityFiles.push(destination);
+  }
 }
 
 const astroAssets = join(root, 'dist', '_assets');
@@ -35,9 +48,9 @@ for (const required of [
   'dist/en/index.html',
   'dist/notes/index.html',
   'dist/notes/search/index.html',
-  ...attachments.map(([, destination]) => destination),
+  ...requiredCompatibilityFiles.map((path) => `dist/${path}`),
 ]) {
   await stat(join(root, required));
 }
 
-console.log(`Combined output prepared with CNAME ${expectedDomain}.`);
+console.log(`Combined output prepared with CNAME ${expectedDomain}; legacy compatibility files add ${(compatibilityBytes / (1024 * 1024)).toFixed(1)} MiB across ${requiredCompatibilityFiles.length} paths.`);

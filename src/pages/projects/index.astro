@@ -1,14 +1,7 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageIntro from '../../components/PageIntro.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
-
-const projects = (await getCollection('projects')).sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.localeCompare(a.data.date));
+import ProjectIndex from '../../components/ProjectIndex.astro';
 ---
-<BaseLayout locale="zh" title="研究与项目" description="研究原型、课程项目与个人工具：从问题出发，写清方法、Tech Stack 与结果。" alternatePath="/en/projects/" alternateLocale="en">
-  <PageIntro locale="zh" kicker="Projects" title="研究原型与系统项目" description="这里记录我们真正实现、复现和测量过的项目：不仅写问题与方法，也保留 Demo、实验结果、负结果、工程边界和下一步。" />
-  <section class="listing-section shell project-listing" aria-label="项目列表">
-    {projects.map((project) => <ProjectCard project={project} locale="zh" />)}
-  </section>
+<BaseLayout locale="zh" title="研究与项目" description="Protein Studio、个人 AI 中枢，以及过去的多模态推理、算法和系统项目。" alternatePath="/en/projects/" alternateLocale="en">
+  <ProjectIndex locale="zh" />
 </BaseLayout>

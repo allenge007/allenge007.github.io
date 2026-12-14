@@ -7,6 +7,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import remarkNotesCompat from './src/lib/remark-notes-compat';
 import { notesCodeMetaTransformer } from './src/lib/shiki-notes-meta';
+import { isLegacyPathname } from './src/lib/legacy-paths';
 
 export default defineConfig({
   site: 'https://www.allenge.me',
@@ -15,7 +16,13 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !page.includes('/404/') && !page.includes('/legacy/') && !page.includes('/My_Blog/'),
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        return !page.includes('/404/')
+          && !page.includes('/legacy/')
+          && !page.includes('/My_Blog/')
+          && !isLegacyPathname(pathname);
+      },
     }),
   ],
   markdown: {

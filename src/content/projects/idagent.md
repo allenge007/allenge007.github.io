@@ -30,7 +30,7 @@ metrics:
     label: { zh: 来源论文, en: source papers }
   - value: "0.3334"
     label: { zh: 最佳 Relaxed MRR, en: best relaxed MRR }
-featured: true
+featured: false
 image: /project-media/idagent/idagent-architecture.png
 imageAlt:
   zh: IDAgent 的双向研究智能体与离线科研记忆架构

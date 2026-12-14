@@ -70,21 +70,37 @@ await mustContain('dist/en/index.html', /href="\/"/, 'English-to-Chinese navigat
 await mustContain('dist/blog/index.html', /post-card-no-cover/, 'coverless post fallback');
 await mustContain('src/components/PhotosBand.astro', /items\.length > 0[\s\S]*photo-empty/, 'empty photo manifest fallback');
 await mustContain('src/styles/global.css', /\.is-image-error img\s*\{\s*visibility:\s*hidden/, 'failed image fallback');
-await mustContain('src/styles/global.css', /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.js \[data-reveal\]\s*\{\s*opacity:\s*1;\s*transform:\s*none/, 'reduced-motion fallback');
-await mustContain('src/components/HeroVisual.astro', /class="hero-slide-frame"[\s\S]*<Picture[\s\S]*src=\{photo\.src\}/, 'photo-driven hero slide frame');
-await mustContain('src/styles/global.css', /\.hero-slide-frame\s*\{[\s\S]*?width:\s*fit-content;[\s\S]*?height:\s*fit-content;/, 'content-sized hero photo frame');
-await mustContain('src/styles/global.css', /\.hero-slide img\s*\{[\s\S]*?width:\s*auto;[\s\S]*?height:\s*auto;[\s\S]*?object-fit:\s*contain;/, 'source-proportional hero image sizing');
-await mustContain('src/components/HeroVisual.astro', /monthly-salary-cat-sway\.gif\?url[\s\S]*monthly-salary-cat-review\.gif\?url[\s\S]*monthly-salary-cat-waving\.gif\?url[\s\S]*monthly-salary-cat-jumping\.gif\?url[\s\S]*prefers-reduced-motion: reduce[\s\S]*monthlySalaryCatStatic/, 'Monthly Salary Cat action set with reduced-motion still');
-await mustContain('src/components/HeroVisual.astro', /data-mascot-mode="slack"[\s\S]*pointerenter[\s\S]*setMode\('work'\)[\s\S]*pointerleave[\s\S]*returnToSlack/, 'work-on-hover and slack-at-rest mascot behavior');
-await mustNotContain('src/components/HeroVisual.astro', /mascot-label|mascotNote/, 'visible mascot explanatory label');
-await mustContain('src/styles/global.css', /\.mascot-card img\s*\{[\s\S]*?width:\s*100%;[\s\S]*?height:\s*auto;[\s\S]*?aspect-ratio:\s*auto;[\s\S]*?object-fit:\s*contain;/, 'source-proportional mascot sizing');
-await mustContain('src/components/HomePage.astro', /site-path-card[\s\S]*Writing[\s\S]*Projects[\s\S]*Notes/, 'content-led homepage routes');
+await mustContain('src/styles/global.css', /@media \(prefers-reduced-motion: reduce\)[\s\S]*scroll-behavior:\s*auto/, 'reduced-motion fallback');
+await mustContain('src/lib/ink/scroll.ts', /prefers-reduced-motion: reduce[\s\S]*motion\.matches/, 'static plates for reduced motion');
+await mustContain('dist/index.html', /data-album[\s\S]*<picture[\s\S]*data-zoom/, 'responsive personal photo gallery');
+await mustContain('dist/index.html', /data-view="cover"[\s\S]*data-view="dusk"/, 'opening and campus journal');
+for (const href of ['/blog/', '/projects/', '/notes/']) {
+  await mustContain('dist/index.html', new RegExp('href="' + href + '"'), 'homepage route ' + href);
+}
 await mustNotContain('src/components/HomePage.astro', /profileContent\.(?:research|skills|education|honors)/, 'About-only profile sections on the homepage');
 await mustContain('src/components/AboutMascot.astro', /monthly-salary-cat-running-right\.gif\?url[\s\S]*monthly-salary-cat-running-left\.gif\?url[\s\S]*monthly-salary-cat-failed\.gif\?url[\s\S]*monthly-salary-cat-waiting\.gif\?url/, 'About mascot unused action set');
 await mustContain('src/components/AboutMascot.astro', /pointerenter[\s\S]*startRunning\(\)[\s\S]*pointerleave[\s\S]*returnToWaiting[\s\S]*addEventListener\('click', stumble\)/, 'About mascot run, wait, and fail choreography');
 await mustContain('src/components/AboutMascot.astro', /prefers-reduced-motion: reduce[\s\S]*monthlySalaryCatStatic/, 'About mascot reduced-motion still');
-await mustContain('src/styles/global.css', /\.about-mascot img\s*\{[\s\S]*?width:\s*100%;[\s\S]*?height:\s*auto;[\s\S]*?aspect-ratio:\s*auto;[\s\S]*?object-fit:\s*contain;/, 'source-proportional About mascot sizing');
-await mustContain('src/components/Header.astro', /monthly-salary-cat-static\.webp[\s\S]*src=\{monthlySalaryCat\}/, 'Monthly Salary Cat wordmark');
+await mustContain('src/components/AboutMascot.astro', /\.about-mascot img\s*\{[\s\S]*?object-fit:\s*contain;/, 'source-proportional About mascot sizing');
+await mustContain('dist/index.html', /class="wordmark"[^>]*aria-label="Allenge 首页"[\s\S]*class="brand-symbol"/, 'accessible journal wordmark');
+await mustExist('dist/knot.svg');
+await mustExist('dist/ink/cover.svg');
+await mustExist('dist/ink/fold.svg');
+for (const lang of ['', 'en/']) {
+  for (const [slug, views] of [
+    ['protein-studio', ['fold', 'timeline', 'group', 'review']],
+    ['ai-infra', ['network', 'recall', 'reading', 'compute']],
+  ]) {
+    const path = lang + 'projects/' + slug + '/';
+    const page = 'dist/' + path + 'index.html';
+    const link = new RegExp('href="/' + path + '"');
+    await mustContain('dist/' + lang + 'projects/index.html', link, 'project index link');
+    await mustContain(page, new RegExp('rel="canonical" href="https://www.allenge.me/' + path + '"'), 'project canonical URL');
+    await mustContain(page, new RegExp('property="og:image" content="https://www.allenge.me/social/' + slug + '.png"'), 'project preview image');
+    await mustContain(page, new RegExp(views.map(view => 'data-view="' + view + '"').join('[\\s\\S]*')), 'illustrated chapter order');
+    await mustContain(page, /<h1\b[\s\S]*<h2\b[\s\S]*class="narration"[\s\S]*data-drawing/, 'server-rendered project text and figures');
+  }
+}
 await mustContain('dist/math/optimization_theory/chapter1/index.html', /\/notes\/math\/optimization_theory\/chapter1\//, 'legacy math redirect');
 await mustContain('dist/cs/os/chapter1/index.html', /\/notes\/cs\/os\/chapter1\//, 'legacy computer science redirect');
 await mustContain('dist/blog/posts/myfirst/index.html', /\/blog\/2025\/05\/23\/myfirst\//, 'legacy blog redirect');
@@ -117,9 +133,11 @@ if (themeBootstrap < 0 || firstStylesheet < 0 || themeBootstrap > firstStyleshee
   failures.push('Theme bootstrap must run before stylesheets to prevent a theme flash.');
 }
 
-const ogImage = await readFile(join(dist, 'og.png'));
-if (ogImage.readUInt32BE(16) !== 1200 || ogImage.readUInt32BE(20) !== 630) {
-  failures.push('Open Graph image must be exactly 1200×630.');
+for (const name of ['og.png', 'social/protein-studio.png', 'social/ai-infra.png']) {
+  const ogImage = await readFile(join(dist, name));
+  if (ogImage.readUInt32BE(16) !== 1200 || ogImage.readUInt32BE(20) !== 630) {
+    failures.push(name + ' must be exactly 1200×630.');
+  }
 }
 
 const css = await readFile(join(root, 'src', 'styles', 'global.css'), 'utf8');

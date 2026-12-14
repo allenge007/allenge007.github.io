@@ -1,15 +1,39 @@
 ---
 import { getCollection, render } from 'astro:content';
+import LegacyRedirect from '../../components/LegacyRedirect.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogPost from '../../components/BlogPost.astro';
+import { legacyBlogRedirects } from '../../lib/legacy-paths';
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({ params: { slug: post.data.slug }, props: { post } }));
+  const byLocale = {
+    zh: posts.filter((post) => post.data.lang === 'zh').sort((a, b) =>
+      b.data.date.valueOf() - a.data.date.valueOf() || a.data.slug.localeCompare(b.data.slug),
+    ),
+    en: posts.filter((post) => post.data.lang === 'en').sort((a, b) =>
+      b.data.date.valueOf() - a.data.date.valueOf() || a.data.slug.localeCompare(b.data.slug),
+    ),
+  };
+  return [
+    ...posts.map((post) => {
+      const sequence = byLocale[post.data.lang];
+      const index = sequence.findIndex((item) => item.id === post.id);
+      return {
+        params: { slug: post.data.slug },
+        props: { post, previous: sequence[index - 1], next: sequence[index + 1] },
+      };
+    }),
+    ...legacyBlogRedirects.map(({ slug, target }) => ({ params: { slug }, props: { legacyTarget: target } })),
+  ];
 }
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, legacyTarget, previous, next } = Astro.props;
+const Content = post ? (await render(post)).Content : undefined;
 ---
-<BaseLayout locale={post.data.lang} title={post.data.title} description={post.data.description} article canonicalPath={`/blog/${post.data.slug}/`}>
-  <BlogPost post={post} Content={Content} />
-</BaseLayout>
+{legacyTarget ? (
+  <LegacyRedirect target={legacyTarget} label="页面已迁移，正在跳转…" />
+) : (
+  <BaseLayout locale={post.data.lang} title={post.data.title} description={post.data.description} article canonicalPath={`/blog/${post.data.slug}/`}>
+    <BlogPost post={post} Content={Content} previous={previous} next={next} />
+  </BaseLayout>
+)}

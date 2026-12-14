@@ -1,0 +1,132 @@
+/* Shared long-form reading surface for essays and project reports. */
+.prose {
+  --reading-measure: 68ch;
+  --code-bg: #f0f3f8;
+  --code-ink: #263247;
+  max-width: var(--reading-measure);
+  margin: clamp(30px, 5vw, 54px) auto 0;
+  color: var(--ink-soft);
+  font-size: clamp(1.02rem, 1.14vw, 1.12rem);
+  line-height: 1.92;
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme="dark"] .prose {
+  --code-bg: #171e2a;
+  --code-ink: #e0e6f0;
+}
+
+.prose > :first-child { margin-top: 0; }
+.prose > :last-child { margin-bottom: 0; }
+.prose p { margin: 0 0 1.48em; }
+.prose :is(h2, h3, h4) {
+  color: var(--ink);
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+.prose h2 {
+  margin: 2.35em 0 .78em;
+  padding-top: .62em;
+  border-top: 1px solid var(--line);
+  font: 480 clamp(1.72rem, 3vw, 2.25rem)/1.3 var(--serif);
+  letter-spacing: -.025em;
+}
+:lang(zh-CN) .prose h2 { font-weight: 600; letter-spacing: -.02em; }
+.prose h3 { margin: 1.8em 0 .55em; font-size: 1.3em; font-weight: 570; }
+.prose h4 { margin: 1.55em 0 .5em; font-size: 1.1em; font-weight: 600; }
+.prose :is(ul, ol) { margin: 0 0 1.55em; padding-left: 1.4em; }
+.prose li { padding-left: .18em; margin: .3em 0; }
+.prose li::marker { color: var(--blue); }
+.prose li > :is(ul, ol) { margin-block: .45em; }
+.prose a { color: var(--blue-strong); text-decoration-color: color-mix(in srgb, var(--blue) 48%, transparent); }
+.prose a:hover { color: var(--blue); text-decoration-color: currentColor; }
+.prose strong { color: var(--ink); font-weight: 650; }
+.prose blockquote {
+  margin: 1.9em 0;
+  padding: .15em 0 .15em 1.15em;
+  border-left: 2px solid var(--blue);
+  color: var(--muted);
+}
+.prose blockquote > :last-child { margin-bottom: 0; }
+.prose hr { height: 1px; margin: 2.7em 0; border: 0; background: var(--line); }
+
+.prose :not(pre) > code {
+  padding: .12em .36em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink);
+  font: .83em/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.prose pre {
+  max-width: 100%;
+  margin: 1.65em 0 1.9em;
+  padding: clamp(15px, 2.2vw, 22px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--code-bg) !important;
+  color: var(--code-ink) !important;
+  font: .84rem/1.72 var(--mono);
+  tab-size: 2;
+  -webkit-overflow-scrolling: touch;
+}
+.prose pre code { display: block; min-width: max-content; color: inherit; font: inherit; }
+:root[data-theme="dark"] .prose pre code span { color: var(--shiki-dark, inherit) !important; }
+.prose pre[data-language="mermaid"] { white-space: pre; }
+
+.prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 1.7em 0 2em;
+  overflow-x: auto;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: .91em;
+  line-height: 1.65;
+  -webkit-overflow-scrolling: touch;
+}
+.prose :is(th, td) { min-width: 7em; padding: .68em .85em; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.prose th { background: var(--surface); color: var(--ink); font-weight: 590; }
+.prose tr:nth-child(even) td { background: color-mix(in srgb, var(--surface) 52%, transparent); }
+.prose figure { margin: 1.85em 0 2em; }
+.prose img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 3px; }
+.prose figcaption { margin-top: .68em; color: var(--muted); font-size: .82em; line-height: 1.55; text-align: center; }
+.prose :is(.callout, .project-callout) {
+  margin: 1.8em 0 2em;
+  padding: 1em 1.2em .05em;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--blue);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: .94em;
+}
+.prose :is(.callout, .project-callout) > :last-child { margin-bottom: 1em; }
+.prose :is(.callout, .project-callout) strong { display: block; margin-bottom: .3em; }
+.prose .katex-display {
+  max-width: 100%;
+  margin: 1.8em 0;
+  padding: .35em 0 .55em;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: left;
+  -webkit-overflow-scrolling: touch;
+}
+.prose .mermaid {
+  max-width: 100%;
+  margin: 1.8em 0;
+  padding: 1em;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  text-align: center;
+}
+.prose .mermaid svg { max-width: 100%; height: auto; }
+
+@media (max-width: 600px) {
+  .prose { font-size: 1rem; line-height: 1.85; }
+  .prose h2 { margin-top: 2em; }
+  .prose :is(th, td) { min-width: 6em; padding: .56em .65em; }
+}

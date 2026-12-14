@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/notes.css';
+import '../../../styles/search.css';
 ---
 
 <BaseLayout
@@ -14,11 +15,12 @@ import '../../../styles/notes.css';
     <nav class="notes-breadcrumbs" aria-label="面包屑"><a href="/notes/">Notes</a><span aria-hidden="true">/</span><span>搜索</span></nav>
     <header>
       <p class="section-kicker">Notes Search</p>
-      <h1>在 Notes 中检索</h1>
-      <p>结果仅来自数学、计算机科学与课程笔记；文章和项目请使用<a href="/search/">全站搜索</a>。</p>
+      <h1>搜索课程笔记</h1>
+      <p>这里可以查找数学与计算机课程笔记。查找文章和项目请用<a href="/search/">全站搜索</a>。</p>
     </header>
     <div id="notes-pagefind-search" class="pagefind-host" aria-live="polite">
       <p data-search-status>正在加载搜索索引…</p>
+      <noscript>搜索需要 JavaScript。也可以直接浏览<a href="/notes/">课程目录</a>。</noscript>
     </div>
   </section>
 

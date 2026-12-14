@@ -2,11 +2,13 @@
 import type { CollectionEntry } from 'astro:content';
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
+import Icon from '../components/Icon.astro';
 import NotesNavTree from '../components/notes/NotesNavTree.astro';
 import Giscus from '../components/notes/Giscus.astro';
 import {
   findNotesTrail,
   flattenNotesNavigation,
+  noteSearchTerms,
   notesConfig,
 } from '../../notes.config';
 import baseline from '../../tests/fixtures/notes-baseline.json';
@@ -20,6 +22,7 @@ interface Props {
 
 const { entry, headings, entries } = Astro.props;
 const pathname = entry.data.route;
+const searchTerms = noteSearchTerms(entry.body ?? '');
 const visibleHeadings = entry.data.toc ? headings.filter((heading) => heading.depth >= 2 && heading.depth <= 4) : [];
 const trail = findNotesTrail(pathname);
 const flatNavigation = flattenNotesNavigation();
@@ -51,9 +54,9 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
   <div class="notes-frame" data-notes-frame>
     <div class="notes-mobile-bar" data-pagefind-ignore>
       <button type="button" data-notes-nav-open aria-controls="notes-sidebar" aria-expanded="false">
-        <span aria-hidden="true">☰</span> {notesConfig.labels.contents}
+        <Icon name="list" size={17} /> {notesConfig.labels.contents}
       </button>
-      <a href="/notes/search/"><span aria-hidden="true">⌕</span> {notesConfig.labels.search}</a>
+      <a href="/notes/search/"><Icon name="search" size={16}/> {notesConfig.labels.search}</a>
       <details class="notes-mobile-toc">
         <summary>{visibleHeadings.length > 0 ? notesConfig.labels.onThisPage : notesConfig.labels.fontSize}</summary>
         <div class="notes-mobile-popover">
@@ -77,7 +80,7 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
         <a href="/notes/" class="notes-sidebar-brand">Allenge Notes</a>
         <button type="button" data-notes-nav-close aria-label="关闭 Notes 目录">×</button>
       </div>
-      <a class="notes-search-link" href="/notes/search/"><span aria-hidden="true">⌕</span>{notesConfig.labels.search}</a>
+      <a class="notes-search-link" href="/notes/search/"><Icon name="search" size={16}/>{notesConfig.labels.search}</a>
       <nav>
         <NotesNavTree items={notesConfig.navigation} pathname={pathname} />
       </nav>
@@ -85,10 +88,10 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
     <button class="notes-drawer-scrim" type="button" data-notes-nav-close tabindex="-1" aria-label="关闭 Notes 目录"></button>
 
     <div class="notes-main">
-      <nav class="notes-breadcrumbs" aria-label="面包屑" data-pagefind-ignore>
+      {!isHome && <nav class="notes-breadcrumbs" aria-label="面包屑" data-pagefind-ignore>
         <a href="/notes/">Notes</a>
         {breadcrumb.map((item) => <><span aria-hidden="true">/</span><a href={item.href} aria-current={item.href === pathname ? 'page' : undefined}>{item.title}</a></>)}
-      </nav>
+      </nav>}
 
       <article
         class="notes-article"
@@ -100,25 +103,20 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
         <span hidden data-pagefind-filter={`subject:${entry.data.subject}`}>{entry.data.subject}</span>
         <span hidden data-pagefind-filter="lang:zh">zh</span>
         <span hidden data-pagefind-meta="title">{entry.data.title}</span>
+        {searchTerms && <span hidden data-pagefind-weight="0.2">{searchTerms}</span>}
         {!hasH1 && <h1>{entry.data.title}</h1>}
         <div class="notes-prose" data-notes-prose>
           <slot />
         </div>
 
         {isHome && (
-          <section class="notes-home-panels" aria-label="Notes 学科入口" data-pagefind-ignore>
-            {notesConfig.navigation.map((group) => (
-              <a href={group.href} class="notes-subject-card">
-                <span>{group.title === '数学' ? '∑' : '⌘'}</span>
-                <strong>{group.title}</strong>
-                <small>{group.children?.map((child) => child.title).join(' · ')}</small>
-              </a>
+          <section class="notes-home-panels" aria-label="选择课程">
+            {notesConfig.navigation.flatMap((group) => group.children ?? []).map(course => (
+              <section class="notes-subject">
+                <a href={course.href}><h3>{course.title}</h3><Icon name="right" /></a>
+                <ol>{course.children?.map(child=><li><a href={child.href}>{child.title}</a></li>)}</ol>
+              </section>
             ))}
-            <a href="/notes/search/" class="notes-subject-card notes-search-card">
-              <span>⌕</span>
-              <strong>检索全部 Notes</strong>
-              <small>按关键词、学科与正文片段查找</small>
-            </a>
           </section>
         )}
 

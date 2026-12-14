@@ -1,0 +1,63 @@
+---
+import type { Locale } from '../../site.config';
+import { studioEvents as history, windows as intervals } from '../data/studio';
+interface Props { locale: Locale }
+const zh = Astro.props.locale === 'zh';
+const counts = intervals.map((hours) => history.filter(({ age }) => age <= hours).length);
+---
+<div class="demo" data-example data-pagefind-ignore>
+  <header>
+    <span class="demo-name">Protein Studio</span>
+    <span>{zh ? '示例数据' : 'Sample data'}</span>
+  </header>
+  <fieldset>
+    <legend class="sr-only">{zh ? '查看最近几小时的记录' : 'Time window'}</legend>
+    <div class="options">
+      {intervals.map((hours,i) => <label>
+        <input type="radio" name="window" value={hours} checked={i===2} />
+        <span>{hours} h</span>
+      </label>)}
+    </div>
+    <div class="ruler" aria-hidden="true">
+      {[72,48,24,0].map(h => <span class="tick" style={'left:' + (1-h/72)*100 + '%'}>{h ? '−'+h+'h' : (zh ? '现在' : 'Now')}</span>)}
+      <div class="selection"></div>
+      {history.map((row,i)=><i class={'event item-'+i} style={'left:'+(1-row.age/72)*100+'%'}></i>)}
+    </div>
+    <div class="legend"><span>{zh ? '出现时间' : 'Seen'}</span><span>{zh ? '任务组' : 'Group'}</span><span>{zh ? '别名' : 'Alias'}</span></div>
+    {history.map((row,i)=><div class={'entry item-'+i}>
+      <span>{zh ? row.age + ' 小时前' : row.age + 'h ago'}</span>
+      <span>{row.group}</span>
+      <span>{row.alias}</span>
+    </div>)}
+    <div class="result">
+      {intervals.map((hours,i)=><span class={'total total-'+i}>
+        {zh ? `最近 ${hours} 小时内出现 ${counts[i]} 次` : `${counts[i]} appearance${counts[i] === 1 ? '' : 's'} in ${hours}h`}
+      </span>)}
+      <strong>{zh ? '1 条独立记录' : '1 unique record'}</strong>
+    </div>
+  </fieldset>
+</div>
+
+<style>
+  .ruler { position: relative; height: 58px; margin: 22px 20px 0; font: .72rem/1.4 var(--mono); }
+  .tick { position: absolute; top: 26px; transform: translateX(-50%); white-space: nowrap; color: var(--muted); }
+  .ruler::before, .selection { position: absolute; height: 2px; top: 9px; right: 0; }
+  .ruler::before { content: ''; width: 100%; background: var(--line); }
+  .selection { width: 100%; background: var(--blue); transition: width .54s cubic-bezier(.23,.62,.16,1); }
+  .event { display: block; position: absolute; top: 4px; width: 12px; height: 12px; transform: translateX(-50%); border-radius: 50%; background: var(--blue); border: 2px solid var(--surface-raised); }
+  .legend,.entry { display: grid; grid-template-columns: 46% 27% 27%; }
+  .legend { font-size: .81rem; color: var(--muted); padding-bottom: 9px; }
+  .entry { padding-block: 12px; font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); }
+  .entry span:last-child { color: var(--blue); font-family: var(--mono); }
+  .entry,.event { transition: color .3s,background-color .3s; }
+  .total { display: none; }
+  fieldset:has([value="6"]:checked) .selection { width: 8.333%; }
+  fieldset:has([value="24"]:checked) .selection { width: 33.333%; }
+  fieldset:has([value="6"]:checked) .item-1 span,
+  fieldset:not(:has([value="72"]:checked)) .item-0 span { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+  fieldset:has([value="6"]:checked) .event.item-1,
+  fieldset:not(:has([value="72"]:checked)) .event.item-0 { background: var(--line-strong); }
+  fieldset:has([value="6"]:checked) .total-0,
+  fieldset:has([value="24"]:checked) .total-1,
+  fieldset:has([value="72"]:checked) .total-2 { display: inline; }
+</style>
