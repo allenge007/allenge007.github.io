@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.0.9"><meta name="description" content="我把 DeepSeek 的单次问答、多轮历史、System Prompt、R1 推理流和 stdin 管道整合成一个 Rust 命令行工具，并对当前实现做了独立边界审计。"><meta name="theme-color" content="#f9fafb"><style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style><link rel="canonical" href="https://www.allenge.me/projects/deepseek-cli/"><link rel="alternate" hreflang="en" href="https://www.allenge.me/en/projects/deepseek-cli/"><link rel="alternate" type="application/rss+xml" title="Allenge RSS" href="/rss.xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/knot.svg" type="image/svg+xml"><title>DeepSeek CLI：终端里的流式会话 · Allenge</title><meta property="og:type" content="website"><meta property="og:title" content="DeepSeek CLI：终端里的流式会话 · Allenge"><meta property="og:description" content="我把 DeepSeek 的单次问答、多轮历史、System Prompt、R1 推理流和 stdin 管道整合成一个 Rust 命令行工具，并对当前实现做了独立边界审计。"><meta property="og:url" content="https://www.allenge.me/projects/deepseek-cli/"><meta property="og:site_name" content="Allenge"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://www.allenge.me/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Allenge · 研究札记与日常"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="DeepSeek CLI：终端里的流式会话 · Allenge"><meta name="twitter:description" content="我把 DeepSeek 的单次问答、多轮历史、System Prompt、R1 推理流和 stdin 管道整合成一个 Rust 命令行工具，并对当前实现做了独立边界审计。"><meta name="twitter:image" content="https://www.allenge.me/og.png"><meta name="twitter:image:alt" content="Allenge · 研究札记与日常"><noscript><style>
+        [data-theme-toggle], [data-search-status], [data-notes-nav-open], .notes-font-controls { display: none !important; }
+      </style></noscript><script>
+      (() => {
+        const root = document.documentElement;
+        let theme = 'light';
+        try {
+          const saved = localStorage.getItem('allenge-theme');
+          theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#10141c' : '#f9fafb';
+      })();
+    </script><script>
+      (() => {
+        // Deep links open at a passage. Reserve shared cover transitions for
+        // page-to-page navigation so a slow response never animates the wrong section.
+        addEventListener('pageswap', ({ activation, viewTransition }) => {
+          if (viewTransition && activation?.entry?.url?.includes('#')) {
+            viewTransition.skipTransition();
+          }
+        });
+        if (!location.hash) return;
+        const root = document.documentElement;
+        // Leave reloads and history traversal to native scroll restoration.
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+          root.style.scrollBehavior = 'auto';
+          addEventListener('pageshow', () => requestAnimationFrame(() => {
+            root.style.removeProperty('scroll-behavior');
+          }), { once: true });
+          return;
+        }
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        const expect = document.createElement('link');
+        expect.rel = 'expect';
+        expect.href = location.hash;
+        expect.setAttribute('blocking', 'render');
+        document.head.append(expect);
+        root.style.scrollBehavior = 'auto';
+        root.style.overflowAnchor = 'none';
+        const landing = new AbortController();
+        const { signal } = landing;
+        const align = () => {
+          if (!signal.aborted) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        };
+        // Line breaks can change while the HTML is still streaming, before
+        // deferred scripts have run. Adjust during layout, before painting.
+        const layout = new ResizeObserver(align);
+        layout.observe(root);
+        const release = (event) => {
+          landing.abort();
+          layout.disconnect();
+          root.style.removeProperty('overflow-anchor');
+          const restore = () => root.style.removeProperty('scroll-behavior');
+          // An early gesture can finish before the browser resolves :target.
+          // Cancel that one pending native scroll at the reader's position.
+          if (!event || event.type === 'hashchange' || event.type === 'pagehide' ||
+              document.readyState === 'complete' || document.querySelector(':target')) return restore();
+          const hash = location.hash;
+          document.addEventListener('DOMContentLoaded', () => {
+            const top = scrollY;
+            requestAnimationFrame(() => {
+              if (location.hash === hash) scrollTo({ top, behavior: 'instant' });
+              restore();
+            });
+          }, { once: true });
+        };
+        // Once the reader interacts, late font loads must never move them back.
+        for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+          addEventListener(event, release, { signal, passive: true, capture: true });
+        }
+        // The first paint can precede deferred modules and DOMContentLoaded.
+        addEventListener('pagereveal', align, { signal, once: true });
+        document.addEventListener('readystatechange', () => {
+          if (document.getElementById(id)) align();
+          else release();
+        }, { signal, once: true });
+        addEventListener('load', async () => {
+          await document.fonts.ready;
+          requestAnimationFrame(() => {
+            if (signal.aborted) return;
+            align();
+            release();
+          });
+        }, { signal, once: true });
+      })();
+    </script><script>(function(){const measurementId = "G-Q64PQRHYP9";
+const productionOrigin = "https://www.allenge.me";
+
+        if (location.origin === productionOrigin) {
+          const script = document.createElement('script');
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+          script.async = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          gtag('js', new Date());
+          gtag('config', measurementId, { anonymize_ip: true });
+          document.head.append(script);
+        }
+      })();</script><link rel="stylesheet" href="/_assets/BaseLayout.DWUxk1Ru.css"><link rel="stylesheet" href="/_assets/ProjectDetail.CSFNzCFG.css"><style>.prose{--reading-measure:68ch;--code-bg:#f0f3f8;--code-ink:#263247;max-width:var(--reading-measure);color:var(--ink-soft);overflow-wrap:anywhere;margin:clamp(30px,5vw,54px) auto 0;font-size:clamp(1.02rem,1.14vw,1.12rem);line-height:1.92}:root[data-theme=dark] .prose{--code-bg:#171e2a;--code-ink:#e0e6f0}.prose>:first-child{margin-top:0}.prose>:last-child{margin-bottom:0}.prose p{margin:0 0 1.48em}.prose :is(h2,h3,h4){color:var(--ink);text-wrap:pretty;line-height:1.38}.prose h2{border-top:1px solid var(--line);font:480 clamp(1.72rem, 3vw, 2.25rem)/1.3 var(--serif);letter-spacing:-.025em;margin:2.35em 0 .78em;padding-top:.62em}:lang(zh-CN) .prose h2{letter-spacing:-.02em;font-weight:600}.prose h3{margin:1.8em 0 .55em;font-size:1.3em;font-weight:570}.prose h4{margin:1.55em 0 .5em;font-size:1.1em;font-weight:600}.prose :is(ul,ol){margin:0 0 1.55em;padding-left:1.4em}.prose li{margin:.3em 0;padding-left:.18em}.prose li::marker{color:var(--blue)}.prose li>:is(ul,ol){margin-block:.45em}.prose a{color:var(--blue-strong);text-decoration-color:color-mix(in srgb, var(--blue) 48%, transparent)}.prose a:hover{color:var(--blue);text-decoration-color:currentColor}.prose strong{color:var(--ink);font-weight:650}.prose blockquote{border-left:2px solid var(--blue);color:var(--muted);margin:1.9em 0;padding:.15em 0 .15em 1.15em}.prose blockquote>:last-child{margin-bottom:0}.prose hr{background:var(--line);border:0;height:1px;margin:2.7em 0}.prose :not(pre)>code{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:.83em/1.5 var(--mono);overflow-wrap:anywhere;border-radius:3px;padding:.12em .36em}.prose pre{border:1px solid var(--line);max-width:100%;font:.84rem/1.72 var(--mono);tab-size:2;-webkit-overflow-scrolling:touch;border-radius:5px;margin:1.65em 0 1.9em;padding:clamp(15px,2.2vw,22px);overflow:auto;background:var(--code-bg)!important;color:var(--code-ink)!important}.prose pre code{min-width:max-content;color:inherit;font:inherit;display:block}:root[data-theme=dark] .prose pre code span{color:var(--shiki-dark,inherit)!important}.prose pre[data-language=mermaid]{white-space:pre}.prose table{border-collapse:collapse;border-spacing:0;-webkit-overflow-scrolling:touch;width:max-content;max-width:100%;margin:1.7em 0 2em;font-size:.91em;line-height:1.65;display:block;overflow-x:auto}.prose :is(th,td){border:1px solid var(--line);text-align:left;vertical-align:top;min-width:7em;padding:.68em .85em}.prose th{background:var(--surface);color:var(--ink);font-weight:590}.prose tr:nth-child(2n) td{background:color-mix(in srgb, var(--surface) 52%, transparent)}.prose figure{margin:1.85em 0 2em}.prose img{border:1px solid var(--line);border-radius:3px;width:100%;height:auto}.prose figcaption{color:var(--muted);text-align:center;margin-top:.68em;font-size:.82em;line-height:1.55}.prose :is(.callout,.project-callout){border:1px solid var(--line);border-left:2px solid var(--blue);background:var(--surface);color:var(--ink-soft);margin:1.8em 0 2em;padding:1em 1.2em .05em;font-size:.94em}.prose :is(.callout,.project-callout)>:last-child{margin-bottom:1em}.prose :is(.callout,.project-callout) strong{margin-bottom:.3em;display:block}.prose .katex-display{text-align:left;-webkit-overflow-scrolling:touch;max-width:100%;margin:1.8em 0;padding:.35em 0 .55em;overflow:auto hidden}.prose .mermaid{border:1px solid var(--line);background:var(--surface-raised);text-align:center;max-width:100%;margin:1.8em 0;padding:1em;overflow-x:auto}.prose .mermaid svg{max-width:100%;height:auto}@media (width<=600px){.prose{font-size:1rem;line-height:1.85}.prose h2{margin-top:2em}.prose :is(th,td){min-width:6em;padding:.56em .65em}}
+.drawing[data-astro-cid-gxoqqabs]{aspect-ratio:4/3;width:100%;color:var(--blue);pointer-events:none;--draw:1;position:relative}.drawing-cover[data-astro-cid-gxoqqabs]{aspect-ratio:auto;opacity:.64;height:100%;position:absolute;inset:0}.drawing[data-astro-cid-gxoqqabs]>[data-astro-cid-gxoqqabs]:is(img,svg){width:100%;max-width:none;height:100%;position:absolute;inset:0}.drawing[data-astro-cid-gxoqqabs] svg[data-astro-cid-gxoqqabs]{overflow:visible}[data-enhanced] .drawing[data-astro-cid-gxoqqabs]{position:absolute;inset:0}[data-theme=dark] .still[data-astro-cid-gxoqqabs]{filter:invert()hue-rotate(180deg)}[data-rendered] .still[data-astro-cid-gxoqqabs],[data-enhanced] .drawing-cover[data-astro-cid-gxoqqabs]{display:none}.registration[data-astro-cid-gxoqqabs]{stroke:var(--line-strong);stroke-width:1.2px}.draw-line[data-astro-cid-gxoqqabs]{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--draw));stroke-width:1.45px}.secondary[data-astro-cid-gxoqqabs]{stroke:var(--line-strong);stroke-width:1.25px}.dot[data-astro-cid-gxoqqabs]{fill:currentColor;stroke:var(--page)}.rim[data-astro-cid-gxoqqabs]{stroke-width:1.25px;stroke:color-mix(in srgb, currentColor 70%, transparent)}.fill[data-astro-cid-gxoqqabs]{fill:var(--blue)}.core[data-astro-cid-gxoqqabs]{fill:var(--page);stroke:none}.wash[data-astro-cid-gxoqqabs]{fill:var(--blue-soft);stroke:none}text[data-astro-cid-gxoqqabs]{font:500 22px var(--mono);stroke:var(--page);fill:var(--ink-soft);stroke-width:6px;paint-order:stroke;stroke-linejoin:round}.italic[data-astro-cid-gxoqqabs]{font:italic 470 31px var(--serif);letter-spacing:-.015em}.small[data-astro-cid-gxoqqabs]{font-size:19px}.note[data-astro-cid-gxoqqabs]{stroke:var(--blue-soft);fill:var(--blue)}@media (width<=760px){text[data-astro-cid-gxoqqabs]{font-size:27px}.note[data-astro-cid-gxoqqabs]{font-size:21px}.italic[data-astro-cid-gxoqqabs]{font-size:34px}}
+@layer astro.images{:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}}
+</style><link rel="stylesheet" href="/_assets/InkStory.DKcBR9TU.css"></head><body><a class="skip-link" href="#main-content">跳到主要内容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Allenge 首页"><svg class="brand-symbol" width="36" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><ellipse rx="8" ry="17" transform="rotate(20)"></ellipse><ellipse rx="8" ry="17" transform="rotate(80)"></ellipse><ellipse rx="8" ry="17" transform="rotate(140)"></ellipse></svg><span>Allenge</span></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a href="/projects/" aria-current="page">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/">关于</a></nav><div class="header-actions"><a class="search-link" href="/search/" aria-label="搜索"><svg aria-hidden="true" class="icon icon-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg></a><button class="theme-toggle" type="button" data-theme-toggle data-label-dark="切换到深色模式" data-label-light="切换到浅色模式" aria-label="切换到深色模式" aria-pressed="false"><svg aria-hidden="true" class="icon icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"></path></svg><svg aria-hidden="true" class="icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 12a4.3 4.3 0 1 1-8.6 0 4.3 4.3 0 1 1 8.6 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></button><a class="language-link" href="/en/projects/deepseek-cli/" aria-label="Switch to English">EN</a><details class="mobile-menu"><summary aria-label="导航菜单"><span></span><span></span></summary><nav aria-label="移动端导航"><a href="/">首页</a><a href="/projects/" aria-current="page">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/">关于</a></nav></details></div></div></header><main id="main-content" data-pagefind-body="true" data-pagefind-filter="lang:zh"><span hidden data-pagefind-filter="kind:project"></span><article class="project-detail shell" data-astro-cid-bmrowvrh><header class="detail-header" data-astro-cid-bmrowvrh><a class="back-link" href="/projects/#archive" data-astro-cid-bmrowvrh><svg aria-hidden="true" class="icon icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"></path></svg> 返回项目</a><p class="section-kicker" data-astro-cid-bmrowvrh>2025–2026 · 个人项目 · Rust 实现与审计</p><h1 data-astro-cid-bmrowvrh>DeepSeek CLI：终端里的流式会话</h1><p class="detail-lede" data-astro-cid-bmrowvrh>我把 DeepSeek 的单次问答、多轮历史、System Prompt、R1 推理流和 stdin 管道整合成一个 Rust 命令行工具，并对当前实现做了独立边界审计。</p><dl class="project-detail-metrics" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>5.7 MiB</dt><dd data-astro-cid-bmrowvrh>arm64 Release 二进制</dd></div><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>3 modes</dt><dd data-astro-cid-bmrowvrh>无记忆/新建/续接</dd></div><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>0 tests</dt><dd data-astro-cid-bmrowvrh>当前仓库自动化测试</dd></div></dl></header><figure class="project-detail-visual" data-image-shell data-astro-cid-bmrowvrh><img src="/project-media/deepseek-cli/deepseek-cli-terminal-light.png" alt="根据 DeepSeek CLI 真实帮助信息制作的浅色或深色终端视图" data-theme-image="light" data-fallback-image data-astro-cid-bmrowvrh><img src="/project-media/deepseek-cli/deepseek-cli-terminal-dark.png" alt="根据 DeepSeek CLI 真实帮助信息制作的浅色或深色终端视图" data-theme-image="dark" data-fallback-image data-astro-cid-bmrowvrh></figure><div class="project-detail-grid" data-astro-cid-bmrowvrh><div class="project-report prose" data-astro-cid-bmrowvrh><h2 id="为什么不是另一个聊天页面">为什么不是另一个聊天页面</h2>
+<p>我做 DeepSeek CLI 的起点，是希望模型直接出现在代码、日志和命令输出产生的地方。Unix 管道已经提供了一套成熟的组合方式：前一个命令把文本送到 stdin，CLI 再附上一句任务说明，把回答以流的形式写回当前终端。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">git</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> diff</span><span style="color:#D73A49;--shiki-dark:#F97583"> |</span><span style="color:#6F42C1;--shiki-dark:#B392F0"> ag</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> nomemory</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "Review this patch and list risks"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">ag</span><span style="color:#005CC5;--shiki-dark:#79B8FF"> -v</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> r1</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> new</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "Explain the borrow checker step by step"</span></span>
+<span class="line"><span style="color:#6F42C1;--shiki-dark:#B392F0">ag</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> continue</span><span style="color:#032F62;--shiki-dark:#9ECBFF"> "Turn the previous explanation into a checklist"</span></span></code></pre>
+<p>当前工具形成三种清晰语义：直接输入或 <code>nomemory</code> 做一次性任务；<code>new</code> 从空上下文开始并保存新会话；<code>continue</code> 读取最近历史、追加一轮，再写回新的时间戳文件。</p>
+<p>Hero 图是依据真实 <code>--help</code> 与代码实际支持的 pipe/R1 命令绘制的终端视图，不是伪造的 API 回答。它会随本站主题在浅色和深色版本之间切换。</p>
+<h2 id="四个模块一条完整调用链">四个模块，一条完整调用链</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模块</th><th>当前职责</th></tr></thead><tbody><tr><td><code>main.rs</code></td><td>clap 参数、stdin 合并、请求构建、HTTP 调用、SSE 输出和会话模式编排</td></tr><tr><td><code>config.rs</code></td><td><code>config.toml</code>、API Key 与默认 System Prompt</td></tr><tr><td><code>history.rs</code></td><td>时间戳 JSON 历史、最近会话定位、加载/保存/删除</td></tr><tr><td><code>models.rs</code></td><td>Chat message、请求体、tool call 与流式 delta 数据结构</td></tr></tbody></table>
+<p>一次请求会先解析 query、模型别名、温度和子命令；非 TTY stdin 会被完整读入并与 query 拼接；接着根据模式加载历史、注入默认 System Prompt，最后 POST 到固定的 DeepSeek Chat Completions 地址并逐块输出响应。记忆模式成功后，用户消息与助手结果会写入 <code>~/.config/deepseek/histories/YYYYMMDDHHMMSS.json</code>。</p>
+<p>当前请求固定使用 <code>deepseek-chat</code> 或 <code>deepseek-reasoner</code>、<code>max_tokens=2048</code>、<code>stream=true</code> 和 <code>include_usage=true</code>。这也是兼容边界：项目还不是任意 OpenAI-compatible 网关客户端。</p>
+<h2 id="真实可执行文件而不是-readme-推测">真实可执行文件，而不是 README 推测</h2>
+<p>独立隔离构建得到约 <strong>5.7 MiB</strong> 的 arm64 Release 二进制。真实帮助信息为：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="text"><code><span class="line"><span>Usage: deepseek_cli [OPTIONS] [query] [COMMAND]</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Commands:</span></span>
+<span class="line"><span>  new         New conversation</span></span>
+<span class="line"><span>  continue    Resume last conversation</span></span>
+<span class="line"><span>  nomemory    Memoryless mode</span></span>
+<span class="line"><span>  set_api     Set API Key</span></span>
+<span class="line"><span>  set_prompt  Set System Prompt</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>Options:</span></span>
+<span class="line"><span>  -v, --version &#x3C;version>          Model version (r1 for deepseek-reasoner)</span></span>
+<span class="line"><span>  -t, --temperature &#x3C;temperature>  Temperature (default 1.0)</span></span>
+<span class="line"><span>  -h, --help                       Print help</span></span></code></pre>
+<p>这次审计也找出了文档与二进制的差异：README 写了 <code>-V</code> 程序版本参数，但实际不存在；裸 <code>--version</code> 是模型别名参数并要求一个值。温度文档声称范围是 0–2，但解析器没有范围校验；除了精确的 <code>r1</code>，其余别名都会回退为 <code>deepseek-chat</code>。</p>
+<p><code>new</code> 的含义是“不加载旧历史”，不是清空整个 histories 目录；管道输入仍必须同时提供 query。这些细节会在下一轮同步回用户文档。</p>
+<h2 id="流式输出与-r1-reasoning">流式输出与 R1 reasoning</h2>
+<p><code>process_stream()</code> 消费 Reqwest 的 <code>bytes_stream()</code>，解析 <code>data: </code> 开头的 SSE delta。reasoner 模式先输出 <code>reasoning_content</code>，第一次收到普通 <code>content</code> 时再显示 answer 分隔；普通模型只打印最终内容。终端为 TTY 时会显示 spinner，首个数据块到达后停止。</p>
+<p>独立审计在 <code>/tmp</code> 中增加了三个临时测试，复现出当前实现的关键边界：</p>
+<ol>
+<li><strong>缺少跨 chunk 的 SSE 缓冲。</strong> 一条 JSON event 如果正好被网络拆成两个 Bytes chunk，前半段反序列化失败，后半段又不再以 <code>data: </code> 开头，整条 delta 会静默丢失。</li>
+<li><strong>reasoning 与 answer 合并保存。</strong> R1 的推理文字和最终回答会被拼成同一 assistant content；下一次 <code>continue</code> 会把推理过程当普通助手消息再次发送。</li>
+<li><strong>历史目录没有过滤 JSON。</strong> 名称最大的无关文件也可能被选为最近会话，并在成功续接后进入删除路径。</li>
+</ol>
+<div class="project-callout"><strong>下一轮首要修复</strong>把字节流升级成带残留缓冲的 SSE framing，把 reasoning 与 final answer 分开保存，并让历史索引只接受通过 schema 验证的 JSON 会话。</div>
+<h2 id="配置与本地数据的安全边界">配置与本地数据的安全边界</h2>
+<p>配置目前只有明文 <code>api_key</code> 与可选 <code>default_prompt</code>。实际复现中新建文件权限为 <code>644</code>，没有主动收紧到 <code>600</code>；<code>ag set_api key</code> 还会让 Key 出现在 shell history 和进程参数中。历史 JSON 同样可能包含源码、日志、个人信息和 System Prompt。</p>
+<p>损坏 TOML 也需要更安全的失败行为：普通查询当前可能 panic；执行 <code>set_prompt</code> 时会退化到空 API Key 配置并覆盖原文件。配置写入应改成原子临时文件 + 权限收紧，并在解析失败时保留原件。</p>
+<h2 id="当前工程质量">当前工程质量</h2>
+<p><code>cargo build --release --locked</code> 与 <code>cargo test --locked</code> 都能完成，但后者运行的是 <strong>0 个仓库测试</strong>。<code>cargo fmt --check</code> 尚未通过；严格 Clippy 在原源码中报告约 15 条 lint，主要是冗余导入/匹配/借用和动态 <code>expect</code>。</p>
+<p>这些结果不是为了否定一个能用的小工具，而是把“个人可用”到“可放心复用”的距离写清楚。下一阶段会先把审计测试正式纳入仓库，再处理 SSE、历史与配置安全，最后实现已经写好设计的 endpoint/model 解耦。</p>
+<h2 id="已经设计但尚未实现">已经设计，但尚未实现</h2>
+<p>仓库中的可配置 endpoint 方案目前仍是设计稿。<code>base_url</code>、<code>default_model</code>、<code>-m/--model</code>、V4 模型别名、解析优先级和第三方网关验证都没有进入当前源码。</p>
+<p>这个项目已经证明 LLM 可以成为 Unix 管道的一段，也可以在终端里保留连续的研究与编码上下文。接下来我不会继续堆命令数量，而会先补齐 framing、错误模型、测试和凭据安全，再把固定 DeepSeek endpoint 抽象成真正可验证的 Chat Completions 客户端。</p></div><aside class="project-aside" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>当前状态</h2><p data-astro-cid-bmrowvrh>可用原型 · 工程边界已审计</p></div><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>我的角色</h2><p data-astro-cid-bmrowvrh>个人项目 · Rust 实现与审计</p></div><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>Tech Stack</h2><ul data-astro-cid-bmrowvrh><li data-astro-cid-bmrowvrh>Rust</li><li data-astro-cid-bmrowvrh>Tokio</li><li data-astro-cid-bmrowvrh>Reqwest</li><li data-astro-cid-bmrowvrh>clap</li><li data-astro-cid-bmrowvrh>Serde</li><li data-astro-cid-bmrowvrh>TOML</li><li data-astro-cid-bmrowvrh>rust-i18n</li></ul></div><div class="project-links" data-astro-cid-bmrowvrh><a href="https://github.com/allenge007/DeepSeekCLI" data-astro-cid-bmrowvrh>GitHub 仓库 ↗</a></div></aside></div></article></main><dialog data-viewer data-pagefind-ignore aria-label="图片浏览" data-open-label="放大查看" data-astro-cid-xjzw3fs2><form method="dialog" data-astro-cid-xjzw3fs2><button aria-label="关闭图片" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button></form><div class="viewer-image" data-astro-cid-xjzw3fs2></div><div class="viewer-caption" data-astro-cid-xjzw3fs2><button type="button" data-prev aria-label="上一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-left" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"></path></svg></button><span aria-live="polite" data-astro-cid-xjzw3fs2></span><button type="button" data-next aria-label="下一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-right" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></button></div></dialog><script type="module">var e=document.querySelector(`[data-viewer]`);if(e&&typeof e.showModal==`function`){let t=e.querySelector(`.viewer-image`),n=e.querySelector(`.viewer-caption span`),r=e.querySelector(`[data-prev]`),i=e.querySelector(`[data-next]`),a=Array.from(document.querySelectorAll(`main img[data-zoom], .blog-post .prose img, .post-cover img, .project-report figure img, .project-detail-visual img`)).filter(e=>!e.closest(`a, button`)),o=[],s=0,c=e=>{s=(e+o.length)%o.length;let a=o[s],c=a.cloneNode(!1);c.removeAttribute(`style`),c.removeAttribute(`data-theme-image`),c.loading=`eager`,c.sizes=`96vw`,t.replaceChildren(c),n.textContent=a.alt,r.hidden=i.hidden=o.length<2};a.forEach(t=>{let n=t.closest(`picture`)??t,r=document.createElement(`button`);r.type=`button`,r.className=`zoom-open`,r.setAttribute(`aria-haspopup`,`dialog`),r.setAttribute(`aria-label`,e.dataset.openLabel+` · `+t.alt),t.dataset.themeImage&&(r.dataset.themeImage=t.dataset.themeImage),n.replaceWith(r),r.append(n),r.addEventListener(`click`,()=>{o=a.filter(e=>e.getClientRects().length&&!e.closest(`.is-image-error`)),o.includes(t)&&(c(o.indexOf(t)),e.showModal())})}),r.addEventListener(`click`,()=>c(s-1)),i.addEventListener(`click`,()=>c(s+1)),e.addEventListener(`keydown`,e=>{e.key===`ArrowRight`&&c(s+1),e.key===`ArrowLeft`&&c(s-1)}),e.addEventListener(`click`,n=>{(n.target===e||n.target===t)&&e.close()}),e.addEventListener(`close`,()=>t.replaceChildren())}</script><footer class="site-footer" data-pagefind-ignore><div class="shell footer-inner"><div><p class="footer-name">Allenge</p><p>广州 · 中山大学</p></div><div class="footer-links"><a href="https://github.com/allenge007">GitHub</a><a href="mailto:chenzhy337@mail2.sysu.edu.cn">邮件</a><a href="/rss.xml">RSS</a><a href="#main-content">回到页首 ↑</a></div><p class="footer-meta">© 2026 Allenge</p></div></footer><dialog id="journal-search" class="find" data-locale="zh" data-initial="[{&quot;title&quot;:&quot;Protein Studio&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/protein-studio/&quot;},{&quot;title&quot;:&quot;AI Infra&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/ai-infra/&quot;},{&quot;title&quot;:&quot;期末周生存报告&quot;,&quot;kind&quot;:&quot;post&quot;,&quot;url&quot;:&quot;/blog/2026/01/15/2026.1.15/&quot;},{&quot;title&quot;:&quot;快速傅立叶变换&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/FFT/&quot;},{&quot;title&quot;:&quot;信号与系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/&quot;},{&quot;title&quot;:&quot;最优化理论&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/optimization_theory/&quot;},{&quot;title&quot;:&quot;操作系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/os/&quot;},{&quot;title&quot;:&quot;人工智能&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/ai/&quot;}]" data-pagefind-ignore aria-label="站内搜索" data-astro-cid-e66w4awt><div class="find-paper" data-astro-cid-e66w4awt><div class="find-bar" data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-search" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg><input type="search" role="combobox" aria-autocomplete="list" aria-controls="find-options" aria-expanded="true" placeholder="搜索项目、文章与笔记" aria-label="搜索项目、文章与笔记" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-astro-cid-e66w4awt><button type="button" class="find-clear" aria-label="清空搜索" hidden data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button><button type="button" class="find-dismiss" aria-label="关闭搜索" data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>Esc</kbd><span data-astro-cid-e66w4awt>取消</span></button></div><div class="find-filters" data-astro-cid-e66w4awt><div role="group" aria-label="搜索范围" data-astro-cid-e66w4awt><button type="button" data-scope="all" aria-pressed="true" data-astro-cid-e66w4awt>全部</button><button type="button" data-scope="project" aria-pressed="false" data-astro-cid-e66w4awt>项目</button><button type="button" data-scope="post" aria-pressed="false" data-astro-cid-e66w4awt>写作</button><button type="button" data-scope="note" aria-pressed="false" data-astro-cid-e66w4awt>笔记</button></div><span class="find-status" role="status" aria-live="polite" data-astro-cid-e66w4awt></span></div><div class="find-scroll" data-astro-cid-e66w4awt><div id="find-options" role="listbox" aria-label="搜索结果" data-astro-cid-e66w4awt></div><p class="find-message" hidden data-astro-cid-e66w4awt></p><button type="button" class="find-more" hidden data-astro-cid-e66w4awt>显示更多结果</button></div><div class="find-help" aria-hidden="true" data-astro-cid-e66w4awt><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↑</kbd><kbd data-astro-cid-e66w4awt>↓</kbd> 选择</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↵</kbd> 打开</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>/</kbd> 快速搜索</span></div></div><template data-astro-cid-e66w4awt><a class="find-result" role="option" tabindex="-1" data-astro-cid-e66w4awt><span class="find-kind" data-astro-cid-e66w4awt></span><span class="find-text" data-astro-cid-e66w4awt><span class="find-title" data-astro-cid-e66w4awt></span><span class="find-excerpt" hidden data-astro-cid-e66w4awt></span></span><svg aria-hidden="true" class="icon icon-right" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a></template></dialog><script type="module" src="/_assets/SearchDialog.astro_astro_type_script_index_0_lang.BkKxusAe.js"></script><script type="module">var e=document.documentElement,t=document.querySelector(`[data-theme-toggle]`),n=()=>{if(!t)return;let n=e.dataset.theme===`dark`;t.setAttribute(`aria-pressed`,String(n)),t.setAttribute(`aria-label`,n?t.dataset.labelLight:t.dataset.labelDark);let r=document.querySelector(`meta[name="theme-color"]`);r&&(r.content=n?`#10141c`:`#f9fafb`)};t?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t,e.style.colorScheme=t;try{localStorage.setItem(`allenge-theme`,t)}catch{}n(),dispatchEvent(new CustomEvent(`allenge:themechange`,{detail:{theme:t}}))}),n();var r=document.querySelector(`.mobile-menu`);document.addEventListener(`click`,e=>{r?.open&&!r.contains(e.target)&&(r.open=!1)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r?.open&&(r.open=!1,r.querySelector(`summary`)?.focus())}),document.querySelectorAll(`[data-fallback-image]`).forEach(e=>{let t=()=>e.closest(`[data-image-shell]`)?.classList.add(`is-image-error`);e.addEventListener(`error`,t),e.complete&&e.naturalWidth===0&&t()});</script></body></html>

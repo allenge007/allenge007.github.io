@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.0.9"><meta name="description" content="lec6:课程笔记。"><meta name="theme-color" content="#f9fafb"><style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style><link rel="canonical" href="https://www.allenge.me/notes/math/optimization_theory/chapter6/"><link rel="alternate" type="application/rss+xml" title="Allenge RSS" href="/rss.xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/knot.svg" type="image/svg+xml"><title>lec6: · Allenge</title><meta property="og:type" content="article"><meta property="og:title" content="lec6: · Allenge"><meta property="og:description" content="lec6:课程笔记。"><meta property="og:url" content="https://www.allenge.me/notes/math/optimization_theory/chapter6/"><meta property="og:site_name" content="Allenge"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://www.allenge.me/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Allenge · 研究札记与日常"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="lec6: · Allenge"><meta name="twitter:description" content="lec6:课程笔记。"><meta name="twitter:image" content="https://www.allenge.me/og.png"><meta name="twitter:image:alt" content="Allenge · 研究札记与日常"><noscript><style>
+        [data-theme-toggle], [data-search-status], [data-notes-nav-open], .notes-font-controls { display: none !important; }
+      </style></noscript><script>
+      (() => {
+        const root = document.documentElement;
+        let theme = 'light';
+        try {
+          const saved = localStorage.getItem('allenge-theme');
+          theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#10141c' : '#f9fafb';
+      })();
+    </script><script>
+      (() => {
+        // Deep links open at a passage. Reserve shared cover transitions for
+        // page-to-page navigation so a slow response never animates the wrong section.
+        addEventListener('pageswap', ({ activation, viewTransition }) => {
+          if (viewTransition && activation?.entry?.url?.includes('#')) {
+            viewTransition.skipTransition();
+          }
+        });
+        if (!location.hash) return;
+        const root = document.documentElement;
+        // Leave reloads and history traversal to native scroll restoration.
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+          root.style.scrollBehavior = 'auto';
+          addEventListener('pageshow', () => requestAnimationFrame(() => {
+            root.style.removeProperty('scroll-behavior');
+          }), { once: true });
+          return;
+        }
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        const expect = document.createElement('link');
+        expect.rel = 'expect';
+        expect.href = location.hash;
+        expect.setAttribute('blocking', 'render');
+        document.head.append(expect);
+        root.style.scrollBehavior = 'auto';
+        root.style.overflowAnchor = 'none';
+        const landing = new AbortController();
+        const { signal } = landing;
+        const align = () => {
+          if (!signal.aborted) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        };
+        // Line breaks can change while the HTML is still streaming, before
+        // deferred scripts have run. Adjust during layout, before painting.
+        const layout = new ResizeObserver(align);
+        layout.observe(root);
+        const release = (event) => {
+          landing.abort();
+          layout.disconnect();
+          root.style.removeProperty('overflow-anchor');
+          const restore = () => root.style.removeProperty('scroll-behavior');
+          // An early gesture can finish before the browser resolves :target.
+          // Cancel that one pending native scroll at the reader's position.
+          if (!event || event.type === 'hashchange' || event.type === 'pagehide' ||
+              document.readyState === 'complete' || document.querySelector(':target')) return restore();
+          const hash = location.hash;
+          document.addEventListener('DOMContentLoaded', () => {
+            const top = scrollY;
+            requestAnimationFrame(() => {
+              if (location.hash === hash) scrollTo({ top, behavior: 'instant' });
+              restore();
+            });
+          }, { once: true });
+        };
+        // Once the reader interacts, late font loads must never move them back.
+        for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+          addEventListener(event, release, { signal, passive: true, capture: true });
+        }
+        // The first paint can precede deferred modules and DOMContentLoaded.
+        addEventListener('pagereveal', align, { signal, once: true });
+        document.addEventListener('readystatechange', () => {
+          if (document.getElementById(id)) align();
+          else release();
+        }, { signal, once: true });
+        addEventListener('load', async () => {
+          await document.fonts.ready;
+          requestAnimationFrame(() => {
+            if (signal.aborted) return;
+            align();
+            release();
+          });
+        }, { signal, once: true });
+      })();
+    </script><script>(function(){const measurementId = "G-Q64PQRHYP9";
+const productionOrigin = "https://www.allenge.me";
+
+        if (location.origin === productionOrigin) {
+          const script = document.createElement('script');
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+          script.async = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          gtag('js', new Date());
+          gtag('config', measurementId, { anonymize_ip: true });
+          document.head.append(script);
+        }
+      })();</script><link rel="stylesheet" href="/_assets/BaseLayout.DWUxk1Ru.css"><link rel="stylesheet" href="/_assets/notes.DYI5oy2U.css"></head><body><a class="skip-link" href="#main-content">跳到主要内容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Allenge 首页"><svg class="brand-symbol" width="36" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><ellipse rx="8" ry="17" transform="rotate(20)"></ellipse><ellipse rx="8" ry="17" transform="rotate(80)"></ellipse><ellipse rx="8" ry="17" transform="rotate(140)"></ellipse></svg><span>Allenge</span></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a href="/projects/">项目</a><a href="/blog/">写作</a><a href="/notes/" aria-current="page">笔记</a><a href="/about/">关于</a></nav><div class="header-actions"><a class="search-link" href="/search/" aria-label="搜索"><svg aria-hidden="true" class="icon icon-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg></a><button class="theme-toggle" type="button" data-theme-toggle data-label-dark="切换到深色模式" data-label-light="切换到浅色模式" aria-label="切换到深色模式" aria-pressed="false"><svg aria-hidden="true" class="icon icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"></path></svg><svg aria-hidden="true" class="icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 12a4.3 4.3 0 1 1-8.6 0 4.3 4.3 0 1 1 8.6 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></button><a class="language-link" href="/en/" aria-label="Switch to English">EN</a><details class="mobile-menu"><summary aria-label="导航菜单"><span></span><span></span></summary><nav aria-label="移动端导航"><a href="/">首页</a><a href="/projects/">项目</a><a href="/blog/">写作</a><a href="/notes/" aria-current="page">笔记</a><a href="/about/">关于</a></nav></details></div></div></header><main id="main-content"><div class="notes-frame" data-notes-frame><div class="notes-mobile-bar" data-pagefind-ignore><button type="button" data-notes-nav-open aria-controls="notes-sidebar" aria-expanded="false"><svg aria-hidden="true" class="icon icon-list" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.6M3 12h.6M3 18h.6"></path></svg> 目录</button><a href="/notes/search/"><svg aria-hidden="true" class="icon icon-search" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg> 搜索笔记</a><details class="notes-mobile-toc"><summary>正文字号</summary><div class="notes-mobile-popover"><div class="notes-font-controls notes-font-controls-mobile" role="group" aria-label="正文字号"><span>正文字号</span><button type="button" data-notes-font="decrease" aria-label="减小 Notes 正文字号">A−</button><button type="button" data-notes-font="reset" aria-label="恢复 Notes 默认字号">A</button><button type="button" data-notes-font="increase" aria-label="增大 Notes 正文字号">A+</button></div></div></details></div><aside id="notes-sidebar" class="notes-sidebar" data-notes-sidebar data-pagefind-ignore aria-label="Notes 目录"><div class="notes-sidebar-head"><a href="/notes/" class="notes-sidebar-brand">Allenge Notes</a><button type="button" data-notes-nav-close aria-label="关闭 Notes 目录">×</button></div><a class="notes-search-link" href="/notes/search/"><svg aria-hidden="true" class="icon icon-search" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg>搜索笔记</a><nav><ul class="notes-nav-list notes-nav-root"><li><details open><summary><span>数学</span><span aria-hidden="true">⌄</span></summary><a class="notes-nav-index" href="/notes/math/">概览</a><ul class="notes-nav-list"><li><details><summary><span>信号与系统</span><span aria-hidden="true">⌄</span></summary><a class="notes-nav-index" href="/notes/math/signals_and_systems/">概览</a><ul class="notes-nav-list"><li><a href="/notes/math/signals_and_systems/chapter1/">连续时间傅里叶变换</a></li><li><a href="/notes/math/signals_and_systems/chapter2/">离散时间傅里叶变换</a></li><li><a href="/notes/math/signals_and_systems/chapter3/">拉普拉斯变换</a></li><li><a href="/notes/math/signals_and_systems/chapter4/">z 变换</a></li><li><a href="/notes/math/signals_and_systems/FFT/">快速傅立叶变换</a></li></ul></details></li><li><details open><summary><span>最优化理论</span><span aria-hidden="true">⌄</span></summary><a class="notes-nav-index" href="/notes/math/optimization_theory/">概览</a><ul class="notes-nav-list"><li><a href="/notes/math/optimization_theory/chapter1/">第 1 讲 · 仿射与凸性</a></li><li><a href="/notes/math/optimization_theory/chapter2/">第 2 讲 · 仅标题</a></li><li><a href="/notes/math/optimization_theory/chapter3/">第 3 讲 · 二阶条件</a></li><li><a href="/notes/math/optimization_theory/chapter4/">第 4 讲 · 保持凸性的操作</a></li><li><a href="/notes/math/optimization_theory/chapter5/">第 5 讲 · 拟凸函数</a></li><li><a href="/notes/math/optimization_theory/chapter6/" aria-current="page">第 6 讲 · 仅标题</a></li><li><a href="/notes/math/optimization_theory/chapter7/">第 7 讲 · 多目标优化与对偶理论</a></li><li><a href="/notes/math/optimization_theory/chapter8/">第 8 讲 · Slater 条件</a></li></ul></details></li></ul></details></li><li><details><summary><span>计算机科学</span><span aria-hidden="true">⌄</span></summary><a class="notes-nav-index" href="/notes/cs/">概览</a><ul class="notes-nav-list"><li><details><summary><span>操作系统</span><span aria-hidden="true">⌄</span></summary><a class="notes-nav-index" href="/notes/cs/os/">概览</a><ul class="notes-nav-list"><li><a href="/notes/cs/os/chapter1/">操作系统概述</a></li><li><a href="/notes/cs/os/chapter2/">进程、线程与 CPU 调度</a></li><li><a href="/notes/cs/os/chapter3/">进程同步与死锁</a></li><li><a href="/notes/cs/os/chapter4/">内存管理</a></li><li><a href="/notes/cs/os/chapter5/">大容量存储</a></li><li><a href="/notes/cs/os/chapter6/">文件系统</a></li><li><a href="/notes/cs/os/chapter7/">I/O 管理</a></li></ul></details></li><li><details><summary><span>人工智能</span><span aria-hidden="true">⌄</span></summary><a class="notes-nav-index" href="/notes/cs/ai/">概览</a><ul class="notes-nav-list"><li><a href="/notes/cs/ai/chapter1/">知识表示与推理</a></li><li><a href="/notes/cs/ai/chapter2/">搜索技术</a></li><li><a href="/notes/cs/ai/chapter3/">不确定性知识表示与推理</a></li><li><a href="/notes/cs/ai/chapter4/">机器学习 · 聚类</a></li><li><a href="/notes/cs/ai/chapter5/">机器学习 · 神经网络</a></li><li><a href="/notes/cs/ai/chapter6/">机器学习 · 决策树</a></li><li><a href="/notes/cs/ai/chapter7/">深度学习</a></li><li><a href="/notes/cs/ai/chapter8/">Transformer</a></li><li><a href="/notes/cs/ai/chapter9/">强化学习</a></li></ul></details></li></ul></details></li></ul></nav></aside><button class="notes-drawer-scrim" type="button" data-notes-nav-close tabindex="-1" aria-label="关闭 Notes 目录"></button><div class="notes-main"><nav class="notes-breadcrumbs" aria-label="面包屑" data-pagefind-ignore><a href="/notes/">Notes</a><span aria-hidden="true">/</span><a href="/notes/math/">数学</a><span aria-hidden="true">/</span><a href="/notes/math/optimization_theory/">最优化理论</a><span aria-hidden="true">/</span><a href="/notes/math/optimization_theory/chapter6/" aria-current="page">第 6 讲 · 仅标题</a></nav><article class="notes-article" data-pagefind-body="true" data-note-route="/notes/math/optimization_theory/chapter6/"><span hidden data-pagefind-filter="kind:notes">notes</span><span hidden data-pagefind-filter="subject:math">math</span><span hidden data-pagefind-filter="lang:zh">zh</span><span hidden data-pagefind-meta="title">lec6:</span><div class="notes-prose" data-notes-prose><h1 id="lec6">lec6:</h1></div><footer class="notes-article-footer" data-pagefind-ignore><p><span>更新于</span> <time datetime="2026-01-15T07:04:56.000Z">2026年1月15日</time></p><div><a href="https://github.com/allenge007/allenge007.github.io/edit/main/src/content/notes/math/optimization_theory/chapter6.md">编辑本页 ↗</a><a href="https://github.com/allenge007/allenge007.github.io/blob/main/src/content/notes/math/optimization_theory/chapter6.md">查看源文件 ↗</a></div></footer></article><nav class="notes-pagination" aria-label="Notes 翻页" data-pagefind-ignore><a href="/notes/math/optimization_theory/chapter5/"><span>上一篇</span><strong>第 5 讲 · 拟凸函数</strong></a><a href="/notes/math/optimization_theory/chapter7/"><span>下一篇</span><strong>第 7 讲 · 多目标优化与对偶理论</strong></a></nav><section class="notes-comments" aria-label="评论" data-pagefind-ignore><div class="giscus" data-giscus-host data-giscus-pathname="/notes/math/optimization_theory/chapter6/"></div></section><script type="module">var e=document.querySelector(`[data-giscus-host]`);if(e){let t=document.documentElement.dataset.theme===`dark`?`dark_dimmed`:`light`,n=document.createElement(`script`);n.src=`https://giscus.app/client.js`,n.async=!0,n.crossOrigin=`anonymous`,n.dataset.repo=`allenge008/Discussions`,n.dataset.repoId=`R_kgDOOsnx4A`,n.dataset.category=`Announcements`,n.dataset.categoryId=`DIC_kwDOOsnx4M4CqVVF`,n.dataset.mapping=`pathname`,n.dataset.strict=`0`,n.dataset.reactionsEnabled=`1`,n.dataset.emitMetadata=`0`,n.dataset.inputPosition=`bottom`,n.dataset.theme=t,n.dataset.lang=`zh-CN`,n.dataset.loading=`lazy`,e.append(n),addEventListener(`allenge:themechange`,(e=>{document.querySelector(`iframe.giscus-frame`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:e.detail.theme===`dark`?`dark_dimmed`:`light`}}},`https://giscus.app`)}))}</script></div><aside class="notes-toc" data-pagefind-ignore aria-label="本页目录"><div class="notes-font-controls" role="group" aria-label="正文字号"><span>正文字号</span><button type="button" data-notes-font="decrease" aria-label="减小 Notes 正文字号">A−</button><button type="button" data-notes-font="reset" aria-label="恢复 Notes 默认字号">A</button><button type="button" data-notes-font="increase" aria-label="增大 Notes 正文字号">A+</button></div></aside></div><button class="notes-back-top" type="button" data-notes-back-top aria-label="返回顶部">↑</button><script>(function(){const legacyHeadings = [{"level":1,"id":"lec6","text":"lec6:"}];
+
+    (() => {
+      const prose = document.querySelector('[data-notes-prose]');
+      if (!prose) return;
+      const headings = [...prose.querySelectorAll('h1, h2, h3, h4, h5, h6')];
+      headings.forEach((heading, index) => {
+        const oldId = legacyHeadings[index]?.id;
+        if (oldId && oldId !== heading.id && !document.getElementById(oldId)) {
+          const alias = document.createElement('span');
+          alias.id = oldId;
+          alias.className = 'legacy-anchor';
+          alias.setAttribute('aria-hidden', 'true');
+          heading.before(alias);
+        }
+        if (heading.id) {
+          const anchor = document.createElement('a');
+          anchor.className = 'heading-anchor';
+          anchor.href = `#${heading.id}`;
+          anchor.setAttribute('aria-label', `链接到“${heading.textContent?.trim() || '本节'}”`);
+          anchor.textContent = '#';
+          heading.append(anchor);
+        }
+      });
+    })();
+  })();</script><script type="module" src="/_assets/NotesLayout.astro_astro_type_script_index_0_lang.CCNl8DEr.js"></script></main><dialog data-viewer data-pagefind-ignore aria-label="图片浏览" data-open-label="放大查看" data-astro-cid-xjzw3fs2><form method="dialog" data-astro-cid-xjzw3fs2><button aria-label="关闭图片" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button></form><div class="viewer-image" data-astro-cid-xjzw3fs2></div><div class="viewer-caption" data-astro-cid-xjzw3fs2><button type="button" data-prev aria-label="上一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-left" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"></path></svg></button><span aria-live="polite" data-astro-cid-xjzw3fs2></span><button type="button" data-next aria-label="下一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-right" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></button></div></dialog><script type="module">var e=document.querySelector(`[data-viewer]`);if(e&&typeof e.showModal==`function`){let t=e.querySelector(`.viewer-image`),n=e.querySelector(`.viewer-caption span`),r=e.querySelector(`[data-prev]`),i=e.querySelector(`[data-next]`),a=Array.from(document.querySelectorAll(`main img[data-zoom], .blog-post .prose img, .post-cover img, .project-report figure img, .project-detail-visual img`)).filter(e=>!e.closest(`a, button`)),o=[],s=0,c=e=>{s=(e+o.length)%o.length;let a=o[s],c=a.cloneNode(!1);c.removeAttribute(`style`),c.removeAttribute(`data-theme-image`),c.loading=`eager`,c.sizes=`96vw`,t.replaceChildren(c),n.textContent=a.alt,r.hidden=i.hidden=o.length<2};a.forEach(t=>{let n=t.closest(`picture`)??t,r=document.createElement(`button`);r.type=`button`,r.className=`zoom-open`,r.setAttribute(`aria-haspopup`,`dialog`),r.setAttribute(`aria-label`,e.dataset.openLabel+` · `+t.alt),t.dataset.themeImage&&(r.dataset.themeImage=t.dataset.themeImage),n.replaceWith(r),r.append(n),r.addEventListener(`click`,()=>{o=a.filter(e=>e.getClientRects().length&&!e.closest(`.is-image-error`)),o.includes(t)&&(c(o.indexOf(t)),e.showModal())})}),r.addEventListener(`click`,()=>c(s-1)),i.addEventListener(`click`,()=>c(s+1)),e.addEventListener(`keydown`,e=>{e.key===`ArrowRight`&&c(s+1),e.key===`ArrowLeft`&&c(s-1)}),e.addEventListener(`click`,n=>{(n.target===e||n.target===t)&&e.close()}),e.addEventListener(`close`,()=>t.replaceChildren())}</script><footer class="site-footer" data-pagefind-ignore><div class="shell footer-inner"><div><p class="footer-name">Allenge</p><p>广州 · 中山大学</p></div><div class="footer-links"><a href="https://github.com/allenge007">GitHub</a><a href="mailto:chenzhy337@mail2.sysu.edu.cn">邮件</a><a href="/rss.xml">RSS</a><a href="#main-content">回到页首 ↑</a></div><p class="footer-meta">© 2026 Allenge</p></div></footer><dialog id="journal-search" class="find" data-locale="zh" data-initial="[{&quot;title&quot;:&quot;Protein Studio&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/protein-studio/&quot;},{&quot;title&quot;:&quot;AI Infra&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/ai-infra/&quot;},{&quot;title&quot;:&quot;期末周生存报告&quot;,&quot;kind&quot;:&quot;post&quot;,&quot;url&quot;:&quot;/blog/2026/01/15/2026.1.15/&quot;},{&quot;title&quot;:&quot;快速傅立叶变换&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/FFT/&quot;},{&quot;title&quot;:&quot;信号与系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/&quot;},{&quot;title&quot;:&quot;最优化理论&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/optimization_theory/&quot;},{&quot;title&quot;:&quot;操作系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/os/&quot;},{&quot;title&quot;:&quot;人工智能&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/ai/&quot;}]" data-pagefind-ignore aria-label="站内搜索" data-astro-cid-e66w4awt><div class="find-paper" data-astro-cid-e66w4awt><div class="find-bar" data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-search" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg><input type="search" role="combobox" aria-autocomplete="list" aria-controls="find-options" aria-expanded="true" placeholder="搜索项目、文章与笔记" aria-label="搜索项目、文章与笔记" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-astro-cid-e66w4awt><button type="button" class="find-clear" aria-label="清空搜索" hidden data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button><button type="button" class="find-dismiss" aria-label="关闭搜索" data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>Esc</kbd><span data-astro-cid-e66w4awt>取消</span></button></div><div class="find-filters" data-astro-cid-e66w4awt><div role="group" aria-label="搜索范围" data-astro-cid-e66w4awt><button type="button" data-scope="all" aria-pressed="true" data-astro-cid-e66w4awt>全部</button><button type="button" data-scope="project" aria-pressed="false" data-astro-cid-e66w4awt>项目</button><button type="button" data-scope="post" aria-pressed="false" data-astro-cid-e66w4awt>写作</button><button type="button" data-scope="note" aria-pressed="false" data-astro-cid-e66w4awt>笔记</button></div><span class="find-status" role="status" aria-live="polite" data-astro-cid-e66w4awt></span></div><div class="find-scroll" data-astro-cid-e66w4awt><div id="find-options" role="listbox" aria-label="搜索结果" data-astro-cid-e66w4awt></div><p class="find-message" hidden data-astro-cid-e66w4awt></p><button type="button" class="find-more" hidden data-astro-cid-e66w4awt>显示更多结果</button></div><div class="find-help" aria-hidden="true" data-astro-cid-e66w4awt><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↑</kbd><kbd data-astro-cid-e66w4awt>↓</kbd> 选择</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↵</kbd> 打开</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>/</kbd> 快速搜索</span></div></div><template data-astro-cid-e66w4awt><a class="find-result" role="option" tabindex="-1" data-astro-cid-e66w4awt><span class="find-kind" data-astro-cid-e66w4awt></span><span class="find-text" data-astro-cid-e66w4awt><span class="find-title" data-astro-cid-e66w4awt></span><span class="find-excerpt" hidden data-astro-cid-e66w4awt></span></span><svg aria-hidden="true" class="icon icon-right" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a></template></dialog><script type="module" src="/_assets/SearchDialog.astro_astro_type_script_index_0_lang.BkKxusAe.js"></script><script type="module">var e=document.documentElement,t=document.querySelector(`[data-theme-toggle]`),n=()=>{if(!t)return;let n=e.dataset.theme===`dark`;t.setAttribute(`aria-pressed`,String(n)),t.setAttribute(`aria-label`,n?t.dataset.labelLight:t.dataset.labelDark);let r=document.querySelector(`meta[name="theme-color"]`);r&&(r.content=n?`#10141c`:`#f9fafb`)};t?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t,e.style.colorScheme=t;try{localStorage.setItem(`allenge-theme`,t)}catch{}n(),dispatchEvent(new CustomEvent(`allenge:themechange`,{detail:{theme:t}}))}),n();var r=document.querySelector(`.mobile-menu`);document.addEventListener(`click`,e=>{r?.open&&!r.contains(e.target)&&(r.open=!1)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r?.open&&(r.open=!1,r.querySelector(`summary`)?.focus())}),document.querySelectorAll(`[data-fallback-image]`).forEach(e=>{let t=()=>e.closest(`[data-image-shell]`)?.classList.add(`is-image-error`);e.addEventListener(`error`,t),e.complete&&e.naturalWidth===0&&t()});</script></body></html>

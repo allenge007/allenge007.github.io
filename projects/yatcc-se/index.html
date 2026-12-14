@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.0.9"><meta name="description" content="我们把计算机实验课需要的浏览器 IDE、学生隔离、时间配额和集群调度组织成一套多用户云开发平台原型，并如实保留任务系统、存储配额与生产部署的阶段性边界。"><meta name="theme-color" content="#f9fafb"><style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style><link rel="canonical" href="https://www.allenge.me/projects/yatcc-se/"><link rel="alternate" hreflang="en" href="https://www.allenge.me/en/projects/yatcc-se/"><link rel="alternate" type="application/rss+xml" title="Allenge RSS" href="/rss.xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/knot.svg" type="image/svg+xml"><title>YatCC-SE：课程云开发平台 · Allenge</title><meta property="og:type" content="website"><meta property="og:title" content="YatCC-SE：课程云开发平台 · Allenge"><meta property="og:description" content="我们把计算机实验课需要的浏览器 IDE、学生隔离、时间配额和集群调度组织成一套多用户云开发平台原型，并如实保留任务系统、存储配额与生产部署的阶段性边界。"><meta property="og:url" content="https://www.allenge.me/projects/yatcc-se/"><meta property="og:site_name" content="Allenge"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://www.allenge.me/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Allenge · 研究札记与日常"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="YatCC-SE：课程云开发平台 · Allenge"><meta name="twitter:description" content="我们把计算机实验课需要的浏览器 IDE、学生隔离、时间配额和集群调度组织成一套多用户云开发平台原型，并如实保留任务系统、存储配额与生产部署的阶段性边界。"><meta name="twitter:image" content="https://www.allenge.me/og.png"><meta name="twitter:image:alt" content="Allenge · 研究札记与日常"><noscript><style>
+        [data-theme-toggle], [data-search-status], [data-notes-nav-open], .notes-font-controls { display: none !important; }
+      </style></noscript><script>
+      (() => {
+        const root = document.documentElement;
+        let theme = 'light';
+        try {
+          const saved = localStorage.getItem('allenge-theme');
+          theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#10141c' : '#f9fafb';
+      })();
+    </script><script>
+      (() => {
+        // Deep links open at a passage. Reserve shared cover transitions for
+        // page-to-page navigation so a slow response never animates the wrong section.
+        addEventListener('pageswap', ({ activation, viewTransition }) => {
+          if (viewTransition && activation?.entry?.url?.includes('#')) {
+            viewTransition.skipTransition();
+          }
+        });
+        if (!location.hash) return;
+        const root = document.documentElement;
+        // Leave reloads and history traversal to native scroll restoration.
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+          root.style.scrollBehavior = 'auto';
+          addEventListener('pageshow', () => requestAnimationFrame(() => {
+            root.style.removeProperty('scroll-behavior');
+          }), { once: true });
+          return;
+        }
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        const expect = document.createElement('link');
+        expect.rel = 'expect';
+        expect.href = location.hash;
+        expect.setAttribute('blocking', 'render');
+        document.head.append(expect);
+        root.style.scrollBehavior = 'auto';
+        root.style.overflowAnchor = 'none';
+        const landing = new AbortController();
+        const { signal } = landing;
+        const align = () => {
+          if (!signal.aborted) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        };
+        // Line breaks can change while the HTML is still streaming, before
+        // deferred scripts have run. Adjust during layout, before painting.
+        const layout = new ResizeObserver(align);
+        layout.observe(root);
+        const release = (event) => {
+          landing.abort();
+          layout.disconnect();
+          root.style.removeProperty('overflow-anchor');
+          const restore = () => root.style.removeProperty('scroll-behavior');
+          // An early gesture can finish before the browser resolves :target.
+          // Cancel that one pending native scroll at the reader's position.
+          if (!event || event.type === 'hashchange' || event.type === 'pagehide' ||
+              document.readyState === 'complete' || document.querySelector(':target')) return restore();
+          const hash = location.hash;
+          document.addEventListener('DOMContentLoaded', () => {
+            const top = scrollY;
+            requestAnimationFrame(() => {
+              if (location.hash === hash) scrollTo({ top, behavior: 'instant' });
+              restore();
+            });
+          }, { once: true });
+        };
+        // Once the reader interacts, late font loads must never move them back.
+        for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+          addEventListener(event, release, { signal, passive: true, capture: true });
+        }
+        // The first paint can precede deferred modules and DOMContentLoaded.
+        addEventListener('pagereveal', align, { signal, once: true });
+        document.addEventListener('readystatechange', () => {
+          if (document.getElementById(id)) align();
+          else release();
+        }, { signal, once: true });
+        addEventListener('load', async () => {
+          await document.fonts.ready;
+          requestAnimationFrame(() => {
+            if (signal.aborted) return;
+            align();
+            release();
+          });
+        }, { signal, once: true });
+      })();
+    </script><script>(function(){const measurementId = "G-Q64PQRHYP9";
+const productionOrigin = "https://www.allenge.me";
+
+        if (location.origin === productionOrigin) {
+          const script = document.createElement('script');
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+          script.async = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          gtag('js', new Date());
+          gtag('config', measurementId, { anonymize_ip: true });
+          document.head.append(script);
+        }
+      })();</script><link rel="stylesheet" href="/_assets/BaseLayout.DWUxk1Ru.css"><link rel="stylesheet" href="/_assets/ProjectDetail.CSFNzCFG.css"><style>.prose{--reading-measure:68ch;--code-bg:#f0f3f8;--code-ink:#263247;max-width:var(--reading-measure);color:var(--ink-soft);overflow-wrap:anywhere;margin:clamp(30px,5vw,54px) auto 0;font-size:clamp(1.02rem,1.14vw,1.12rem);line-height:1.92}:root[data-theme=dark] .prose{--code-bg:#171e2a;--code-ink:#e0e6f0}.prose>:first-child{margin-top:0}.prose>:last-child{margin-bottom:0}.prose p{margin:0 0 1.48em}.prose :is(h2,h3,h4){color:var(--ink);text-wrap:pretty;line-height:1.38}.prose h2{border-top:1px solid var(--line);font:480 clamp(1.72rem, 3vw, 2.25rem)/1.3 var(--serif);letter-spacing:-.025em;margin:2.35em 0 .78em;padding-top:.62em}:lang(zh-CN) .prose h2{letter-spacing:-.02em;font-weight:600}.prose h3{margin:1.8em 0 .55em;font-size:1.3em;font-weight:570}.prose h4{margin:1.55em 0 .5em;font-size:1.1em;font-weight:600}.prose :is(ul,ol){margin:0 0 1.55em;padding-left:1.4em}.prose li{margin:.3em 0;padding-left:.18em}.prose li::marker{color:var(--blue)}.prose li>:is(ul,ol){margin-block:.45em}.prose a{color:var(--blue-strong);text-decoration-color:color-mix(in srgb, var(--blue) 48%, transparent)}.prose a:hover{color:var(--blue);text-decoration-color:currentColor}.prose strong{color:var(--ink);font-weight:650}.prose blockquote{border-left:2px solid var(--blue);color:var(--muted);margin:1.9em 0;padding:.15em 0 .15em 1.15em}.prose blockquote>:last-child{margin-bottom:0}.prose hr{background:var(--line);border:0;height:1px;margin:2.7em 0}.prose :not(pre)>code{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:.83em/1.5 var(--mono);overflow-wrap:anywhere;border-radius:3px;padding:.12em .36em}.prose pre{border:1px solid var(--line);max-width:100%;font:.84rem/1.72 var(--mono);tab-size:2;-webkit-overflow-scrolling:touch;border-radius:5px;margin:1.65em 0 1.9em;padding:clamp(15px,2.2vw,22px);overflow:auto;background:var(--code-bg)!important;color:var(--code-ink)!important}.prose pre code{min-width:max-content;color:inherit;font:inherit;display:block}:root[data-theme=dark] .prose pre code span{color:var(--shiki-dark,inherit)!important}.prose pre[data-language=mermaid]{white-space:pre}.prose table{border-collapse:collapse;border-spacing:0;-webkit-overflow-scrolling:touch;width:max-content;max-width:100%;margin:1.7em 0 2em;font-size:.91em;line-height:1.65;display:block;overflow-x:auto}.prose :is(th,td){border:1px solid var(--line);text-align:left;vertical-align:top;min-width:7em;padding:.68em .85em}.prose th{background:var(--surface);color:var(--ink);font-weight:590}.prose tr:nth-child(2n) td{background:color-mix(in srgb, var(--surface) 52%, transparent)}.prose figure{margin:1.85em 0 2em}.prose img{border:1px solid var(--line);border-radius:3px;width:100%;height:auto}.prose figcaption{color:var(--muted);text-align:center;margin-top:.68em;font-size:.82em;line-height:1.55}.prose :is(.callout,.project-callout){border:1px solid var(--line);border-left:2px solid var(--blue);background:var(--surface);color:var(--ink-soft);margin:1.8em 0 2em;padding:1em 1.2em .05em;font-size:.94em}.prose :is(.callout,.project-callout)>:last-child{margin-bottom:1em}.prose :is(.callout,.project-callout) strong{margin-bottom:.3em;display:block}.prose .katex-display{text-align:left;-webkit-overflow-scrolling:touch;max-width:100%;margin:1.8em 0;padding:.35em 0 .55em;overflow:auto hidden}.prose .mermaid{border:1px solid var(--line);background:var(--surface-raised);text-align:center;max-width:100%;margin:1.8em 0;padding:1em;overflow-x:auto}.prose .mermaid svg{max-width:100%;height:auto}@media (width<=600px){.prose{font-size:1rem;line-height:1.85}.prose h2{margin-top:2em}.prose :is(th,td){min-width:6em;padding:.56em .65em}}
+.drawing[data-astro-cid-gxoqqabs]{aspect-ratio:4/3;width:100%;color:var(--blue);pointer-events:none;--draw:1;position:relative}.drawing-cover[data-astro-cid-gxoqqabs]{aspect-ratio:auto;opacity:.64;height:100%;position:absolute;inset:0}.drawing[data-astro-cid-gxoqqabs]>[data-astro-cid-gxoqqabs]:is(img,svg){width:100%;max-width:none;height:100%;position:absolute;inset:0}.drawing[data-astro-cid-gxoqqabs] svg[data-astro-cid-gxoqqabs]{overflow:visible}[data-enhanced] .drawing[data-astro-cid-gxoqqabs]{position:absolute;inset:0}[data-theme=dark] .still[data-astro-cid-gxoqqabs]{filter:invert()hue-rotate(180deg)}[data-rendered] .still[data-astro-cid-gxoqqabs],[data-enhanced] .drawing-cover[data-astro-cid-gxoqqabs]{display:none}.registration[data-astro-cid-gxoqqabs]{stroke:var(--line-strong);stroke-width:1.2px}.draw-line[data-astro-cid-gxoqqabs]{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--draw));stroke-width:1.45px}.secondary[data-astro-cid-gxoqqabs]{stroke:var(--line-strong);stroke-width:1.25px}.dot[data-astro-cid-gxoqqabs]{fill:currentColor;stroke:var(--page)}.rim[data-astro-cid-gxoqqabs]{stroke-width:1.25px;stroke:color-mix(in srgb, currentColor 70%, transparent)}.fill[data-astro-cid-gxoqqabs]{fill:var(--blue)}.core[data-astro-cid-gxoqqabs]{fill:var(--page);stroke:none}.wash[data-astro-cid-gxoqqabs]{fill:var(--blue-soft);stroke:none}text[data-astro-cid-gxoqqabs]{font:500 22px var(--mono);stroke:var(--page);fill:var(--ink-soft);stroke-width:6px;paint-order:stroke;stroke-linejoin:round}.italic[data-astro-cid-gxoqqabs]{font:italic 470 31px var(--serif);letter-spacing:-.015em}.small[data-astro-cid-gxoqqabs]{font-size:19px}.note[data-astro-cid-gxoqqabs]{stroke:var(--blue-soft);fill:var(--blue)}@media (width<=760px){text[data-astro-cid-gxoqqabs]{font-size:27px}.note[data-astro-cid-gxoqqabs]{font-size:21px}.italic[data-astro-cid-gxoqqabs]{font-size:34px}}
+@layer astro.images{:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}}
+</style><link rel="stylesheet" href="/_assets/InkStory.DKcBR9TU.css"></head><body><a class="skip-link" href="#main-content">跳到主要内容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Allenge 首页"><svg class="brand-symbol" width="36" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><ellipse rx="8" ry="17" transform="rotate(20)"></ellipse><ellipse rx="8" ry="17" transform="rotate(80)"></ellipse><ellipse rx="8" ry="17" transform="rotate(140)"></ellipse></svg><span>Allenge</span></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a href="/projects/" aria-current="page">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/">关于</a></nav><div class="header-actions"><a class="search-link" href="/search/" aria-label="搜索"><svg aria-hidden="true" class="icon icon-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg></a><button class="theme-toggle" type="button" data-theme-toggle data-label-dark="切换到深色模式" data-label-light="切换到浅色模式" aria-label="切换到深色模式" aria-pressed="false"><svg aria-hidden="true" class="icon icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"></path></svg><svg aria-hidden="true" class="icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 12a4.3 4.3 0 1 1-8.6 0 4.3 4.3 0 1 1 8.6 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></button><a class="language-link" href="/en/projects/yatcc-se/" aria-label="Switch to English">EN</a><details class="mobile-menu"><summary aria-label="导航菜单"><span></span><span></span></summary><nav aria-label="移动端导航"><a href="/">首页</a><a href="/projects/" aria-current="page">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/">关于</a></nav></details></div></div></header><main id="main-content" data-pagefind-body="true" data-pagefind-filter="lang:zh"><span hidden data-pagefind-filter="kind:project"></span><article class="project-detail shell" data-astro-cid-bmrowvrh><header class="detail-header" data-astro-cid-bmrowvrh><a class="back-link" href="/projects/#archive" data-astro-cid-bmrowvrh><svg aria-hidden="true" class="icon icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"></path></svg> 返回项目</a><p class="section-kicker" data-astro-cid-bmrowvrh>2025 · 团队工程项目参与者</p><h1 data-astro-cid-bmrowvrh>YatCC-SE：课程云开发平台</h1><p class="detail-lede" data-astro-cid-bmrowvrh>我们把计算机实验课需要的浏览器 IDE、学生隔离、时间配额和集群调度组织成一套多用户云开发平台原型，并如实保留任务系统、存储配额与生产部署的阶段性边界。</p><dl class="project-detail-metrics" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>7/7</dt><dd data-astro-cid-bmrowvrh>学生 API 聚焦测试</dd></div><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>1486</dt><dd data-astro-cid-bmrowvrh>学生端构建模块</dd></div><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>1526</dt><dd data-astro-cid-bmrowvrh>管理端构建模块</dd></div></dl></header><figure class="project-detail-visual" data-image-shell data-astro-cid-bmrowvrh><img src="/project-media/yatcc-se/yatcc-student-dashboard-light.jpg" alt="YatCC-SE 学生端代码空间与时间配额仪表盘" data-theme-image="light" data-fallback-image data-astro-cid-bmrowvrh><img src="/project-media/yatcc-se/yatcc-student-dashboard-dark.jpg" alt="YatCC-SE 学生端代码空间与时间配额仪表盘" data-theme-image="dark" data-fallback-image data-astro-cid-bmrowvrh></figure><div class="project-detail-grid" data-astro-cid-bmrowvrh><div class="project-report prose" data-astro-cid-bmrowvrh><h2 id="从统一装环境到每个人都有独立代码空间">从“统一装环境”到“每个人都有独立代码空间”</h2>
+<p>计算机实验课经常把大量时间花在环境差异上：编译器版本不一致、依赖安装失败、共享服务器权限互相影响。教师端又需要知道每个学生的空间是否运行、还剩多少时间配额、作业是否提交，以及集群资源是否足够。</p>
+<p>我们把这些需求收敛为 YatCC-SE：学生通过浏览器登录自己的 code-server 环境，管理端统一创建账户、调整时间配额并批量控制代码空间；底层用 Redis 保存核心状态，用异步工作进程驱动容器生命周期，再把集群操作交给 Mock 或 Kubernetes 适配器。任务管理目前只有界面骨架，不能把规划能力写成已经交付的功能。</p>
+<h2 id="学生教师与集群是三个不同的操作面">学生、教师与集群是三个不同的操作面</h2>
+<figure>
+  <img src="/project-media/yatcc-se/architecture.png" alt="YatCC-SE 系统架构" loading="lazy">
+  <figcaption>学生网页、管理网页和管理员终端分别进入对应服务；Redis 连接账户、配额与空间状态，Kubernetes 为学生创建隔离的 code-server / sshd 工作环境。</figcaption>
+</figure>
+<p>学生端负责登录、个人资料、密码修改、代码空间启动/停止/进入和剩余时间展示。管理端已经实现学生单个/批量创建、删除、时间配额调整与代码空间批量启停；“任务管理”和“代码空间总览”页面仍显示待实现，因此它们只代表产品方向。管理员还可以通过 SSH 运维入口处理批量操作。</p>
+<p>两个 Python API 服务分别面向学生与管理员，使用 Flask-OpenAPI3 + Pydantic 描述接口并生成 Swagger 文档。拆开服务不仅是路由整理，也把权限边界明确下来：学生只能操作自己的空间，管理员接口才能查看与修改全体学生状态。</p>
+<h2 id="代码空间生命周期与时间配额">代码空间生命周期与时间配额</h2>
+<p>核心状态包含空间 URL、运行状态、总配额、已用时间、最近启动/停止/活跃/检查时间。启动前会检查时间配额，后台 watcher 根据启动和检查时间累计使用时长，达到配额后触发停止流程；管理员 keepalive 路由与核心 <code>keep_alive()</code> 目前还是空实现，不能作为已完成链路。</p>
+<p>Kubernetes 适配器负责 Deployment、Service、日志、端口转发、暂停恢复与资源清理。停止代码空间时，我们把 Deployment 副本数缩到 0，而不是立即删除资源；重新启动后恢复副本并更新 CPU、内存和环境变量。当前工作目录依赖 <code>hostPath</code>，并没有 PVC 或按学生执行的容量限制，所以“保留文件”成立于节点路径仍可用的前提下。Mock 适配器与 Kubernetes 共享接口，使本地前后端开发不必依赖真实集群。</p>
+<p><code>asyncio</code> 工作进程承担异步创建、启动、停止与监控，避免一次较慢的集群操作阻塞整个 Web 请求。Redis 则让学生服务、管理服务和后台脚本共享同一份账户、配额与生命周期状态。</p>
+<h2 id="真实复现的学生端-demo">真实复现的学生端 Demo</h2>
+<p>页面截图来自仓库当前学生端的 Vite + MSW 开发模式。我们实际完成模拟登录，读取个人资料和代码空间状态，并切换原生浅色/深色主题。Hero 图会跟随本站的手动主题按钮即时切换，而不是只读取操作系统偏好。</p>
+<p>仪表盘同时展示空间是否运行、访问链接、隐藏密码和剩余时长，并提供启动、刷新与停止动作。独立构建中，学生端 <code>vue-tsc -b &#x26;&#x26; vite build</code> 成功处理 <strong>1486 个模块</strong>，生成约 299 KB 的主 JavaScript bundle（gzip 约 107 KB）；管理端也通过类型检查与 Vite 构建，共处理 <strong>1526 个模块</strong>，主入口约 237 KB（gzip 约 87 KB）。</p>
+<p>浏览器核验也暴露了几个不会阻塞页面、但值得修复的 Vue warning：<code>hideAfter</code>、<code>strokeWidth</code> 与 <code>width</code> 以字符串传入，而 Element Plus 期望 Number。这类问题会被保留在工程清单里，而不是因为 Demo 能打开就忽略。</p>
+<h2 id="从构建到接口的独立复现">从构建到接口的独立复现</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>检查项</th><th align="right">结果</th><th>我们从中确认的事实</th></tr></thead><tbody><tr><td>Python <code>compileall</code></td><td align="right">通过</td><td>Python 源文件可完成字节码编译</td></tr><tr><td>学生端类型检查 + Vite</td><td align="right">通过</td><td>1486 modules，JS 299.49 kB / gzip 107.34 kB</td></tr><tr><td>管理端类型检查 + Vite</td><td align="right">通过</td><td>1526 modules，主入口 237.01 kB / gzip 86.96 kB</td></tr><tr><td>学生 API 聚焦测试</td><td align="right">7/7 通过</td><td>登录、资料与代码空间主路径可执行</td></tr><tr><td>核心学生测试</td><td align="right">8/9 通过</td><td>剩余失败涉及测试 stub 与 MockCluster 状态不一致</td></tr><tr><td>管理 API 聚焦测试</td><td align="right">6/11 通过</td><td>失败集中在 3ms 异步跃迁、共享状态和 Redis SCAN 顺序假设</td></tr></tbody></table>
+<p>完整测试并非全绿：依赖声明遗漏了 <code>redis</code>、<code>flask-openapi3</code> 等实际需要的包，测试 Redis 默认只开 TCP，而核心测试沿用生产 Unix socket；隔离修正测试配置后，我们还发现集群 <code>PENDING</code> 被写成枚举中不存在的 <code>pending</code>，下一次反序列化会退化为 <code>error</code>。这些结论比一个笼统的“后端可运行”更能说明当前工程处于什么阶段。</p>
+<h2 id="当前完成度">当前完成度</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>层次</th><th>已有实现</th></tr></thead><tbody><tr><td>学生前端</td><td>Vue 3 + TypeScript + Vite + Element Plus + UnoCSS；登录、资料、配额和代码空间控制，支持 MSW 与深浅主题</td></tr><tr><td>管理前端</td><td>学生与账户管理、批量导入和空间批量启停已成形；任务与空间总览仍为占位页</td></tr><tr><td>服务接口</td><td>学生登录/资料/空间接口；管理员学生 CRUD、批量启停与配额调整；OpenAPI 文档</td></tr><tr><td>状态与执行</td><td>Redis 数据模型、asyncio 工作进程、运行时间与配额记录</td></tr><tr><td>集群适配</td><td>Mock / Kubernetes 两套实现，覆盖 Deployment、Service、日志、暂停恢复和清理</td></tr><tr><td>运行环境</td><td>code-server + sshd、CPU/内存限制与 hostPath 目录隔离；PVC、空间配额和跨节点恢复尚未实现</td></tr></tbody></table>
+<h2 id="为什么仍然叫工程原型">为什么仍然叫工程原型</h2>
+<p>代码中还有明确未完成部分：管理员 keepalive、任务管理交互、空间配额执行，以及 HTTPS/生产部署收尾。readiness/liveness probe 和 Redis 完整性检查已有代码但没有接入运行路径；每名学生一个 LoadBalancer 会增加地址与成本压力，<code>hostPath</code> 也限制跨节点恢复。开发配置中的默认 Key、固定 secret 和浮动私有镜像标签同样需要在真实部署前替换。</p>
+<div class="project-callout"><strong>阶段定位</strong>我们已经把学生代码空间、管理操作、状态层和集群适配连成可以演示的核心路径；在完成监控、配额一致性、权限审计、HTTPS 与真实课程压力测试之前，不把它描述为已经投入教学的生产平台。</div>
+<p>下一阶段会优先补齐 keepalive 与配额原子性、任务提交/评分闭环、真实 Redis/Kubernetes 集成测试和故障恢复演练，同时修复前端类型 warning，并记录从点击启动到空间可用的端到端延迟。</p></div><aside class="project-aside" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>当前状态</h2><p data-astro-cid-bmrowvrh>工程原型 · 核心流程可演示</p></div><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>我的角色</h2><p data-astro-cid-bmrowvrh>团队工程项目参与者</p></div><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>Tech Stack</h2><ul data-astro-cid-bmrowvrh><li data-astro-cid-bmrowvrh>Vue 3</li><li data-astro-cid-bmrowvrh>TypeScript</li><li data-astro-cid-bmrowvrh>Python</li><li data-astro-cid-bmrowvrh>Flask-OpenAPI3</li><li data-astro-cid-bmrowvrh>Redis</li><li data-astro-cid-bmrowvrh>asyncio</li><li data-astro-cid-bmrowvrh>Kubernetes</li><li data-astro-cid-bmrowvrh>code-server</li></ul></div><div class="project-links" data-astro-cid-bmrowvrh><a href="https://github.com/Nickchen-PUSH/YatCC-SE" data-astro-cid-bmrowvrh>GitHub 仓库 ↗</a></div></aside></div></article></main><dialog data-viewer data-pagefind-ignore aria-label="图片浏览" data-open-label="放大查看" data-astro-cid-xjzw3fs2><form method="dialog" data-astro-cid-xjzw3fs2><button aria-label="关闭图片" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button></form><div class="viewer-image" data-astro-cid-xjzw3fs2></div><div class="viewer-caption" data-astro-cid-xjzw3fs2><button type="button" data-prev aria-label="上一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-left" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"></path></svg></button><span aria-live="polite" data-astro-cid-xjzw3fs2></span><button type="button" data-next aria-label="下一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-right" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></button></div></dialog><script type="module">var e=document.querySelector(`[data-viewer]`);if(e&&typeof e.showModal==`function`){let t=e.querySelector(`.viewer-image`),n=e.querySelector(`.viewer-caption span`),r=e.querySelector(`[data-prev]`),i=e.querySelector(`[data-next]`),a=Array.from(document.querySelectorAll(`main img[data-zoom], .blog-post .prose img, .post-cover img, .project-report figure img, .project-detail-visual img`)).filter(e=>!e.closest(`a, button`)),o=[],s=0,c=e=>{s=(e+o.length)%o.length;let a=o[s],c=a.cloneNode(!1);c.removeAttribute(`style`),c.removeAttribute(`data-theme-image`),c.loading=`eager`,c.sizes=`96vw`,t.replaceChildren(c),n.textContent=a.alt,r.hidden=i.hidden=o.length<2};a.forEach(t=>{let n=t.closest(`picture`)??t,r=document.createElement(`button`);r.type=`button`,r.className=`zoom-open`,r.setAttribute(`aria-haspopup`,`dialog`),r.setAttribute(`aria-label`,e.dataset.openLabel+` · `+t.alt),t.dataset.themeImage&&(r.dataset.themeImage=t.dataset.themeImage),n.replaceWith(r),r.append(n),r.addEventListener(`click`,()=>{o=a.filter(e=>e.getClientRects().length&&!e.closest(`.is-image-error`)),o.includes(t)&&(c(o.indexOf(t)),e.showModal())})}),r.addEventListener(`click`,()=>c(s-1)),i.addEventListener(`click`,()=>c(s+1)),e.addEventListener(`keydown`,e=>{e.key===`ArrowRight`&&c(s+1),e.key===`ArrowLeft`&&c(s-1)}),e.addEventListener(`click`,n=>{(n.target===e||n.target===t)&&e.close()}),e.addEventListener(`close`,()=>t.replaceChildren())}</script><footer class="site-footer" data-pagefind-ignore><div class="shell footer-inner"><div><p class="footer-name">Allenge</p><p>广州 · 中山大学</p></div><div class="footer-links"><a href="https://github.com/allenge007">GitHub</a><a href="mailto:chenzhy337@mail2.sysu.edu.cn">邮件</a><a href="/rss.xml">RSS</a><a href="#main-content">回到页首 ↑</a></div><p class="footer-meta">© 2026 Allenge</p></div></footer><dialog id="journal-search" class="find" data-locale="zh" data-initial="[{&quot;title&quot;:&quot;Protein Studio&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/protein-studio/&quot;},{&quot;title&quot;:&quot;AI Infra&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/ai-infra/&quot;},{&quot;title&quot;:&quot;期末周生存报告&quot;,&quot;kind&quot;:&quot;post&quot;,&quot;url&quot;:&quot;/blog/2026/01/15/2026.1.15/&quot;},{&quot;title&quot;:&quot;快速傅立叶变换&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/FFT/&quot;},{&quot;title&quot;:&quot;信号与系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/&quot;},{&quot;title&quot;:&quot;最优化理论&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/optimization_theory/&quot;},{&quot;title&quot;:&quot;操作系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/os/&quot;},{&quot;title&quot;:&quot;人工智能&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/ai/&quot;}]" data-pagefind-ignore aria-label="站内搜索" data-astro-cid-e66w4awt><div class="find-paper" data-astro-cid-e66w4awt><div class="find-bar" data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-search" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg><input type="search" role="combobox" aria-autocomplete="list" aria-controls="find-options" aria-expanded="true" placeholder="搜索项目、文章与笔记" aria-label="搜索项目、文章与笔记" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-astro-cid-e66w4awt><button type="button" class="find-clear" aria-label="清空搜索" hidden data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button><button type="button" class="find-dismiss" aria-label="关闭搜索" data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>Esc</kbd><span data-astro-cid-e66w4awt>取消</span></button></div><div class="find-filters" data-astro-cid-e66w4awt><div role="group" aria-label="搜索范围" data-astro-cid-e66w4awt><button type="button" data-scope="all" aria-pressed="true" data-astro-cid-e66w4awt>全部</button><button type="button" data-scope="project" aria-pressed="false" data-astro-cid-e66w4awt>项目</button><button type="button" data-scope="post" aria-pressed="false" data-astro-cid-e66w4awt>写作</button><button type="button" data-scope="note" aria-pressed="false" data-astro-cid-e66w4awt>笔记</button></div><span class="find-status" role="status" aria-live="polite" data-astro-cid-e66w4awt></span></div><div class="find-scroll" data-astro-cid-e66w4awt><div id="find-options" role="listbox" aria-label="搜索结果" data-astro-cid-e66w4awt></div><p class="find-message" hidden data-astro-cid-e66w4awt></p><button type="button" class="find-more" hidden data-astro-cid-e66w4awt>显示更多结果</button></div><div class="find-help" aria-hidden="true" data-astro-cid-e66w4awt><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↑</kbd><kbd data-astro-cid-e66w4awt>↓</kbd> 选择</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↵</kbd> 打开</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>/</kbd> 快速搜索</span></div></div><template data-astro-cid-e66w4awt><a class="find-result" role="option" tabindex="-1" data-astro-cid-e66w4awt><span class="find-kind" data-astro-cid-e66w4awt></span><span class="find-text" data-astro-cid-e66w4awt><span class="find-title" data-astro-cid-e66w4awt></span><span class="find-excerpt" hidden data-astro-cid-e66w4awt></span></span><svg aria-hidden="true" class="icon icon-right" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a></template></dialog><script type="module" src="/_assets/SearchDialog.astro_astro_type_script_index_0_lang.BkKxusAe.js"></script><script type="module">var e=document.documentElement,t=document.querySelector(`[data-theme-toggle]`),n=()=>{if(!t)return;let n=e.dataset.theme===`dark`;t.setAttribute(`aria-pressed`,String(n)),t.setAttribute(`aria-label`,n?t.dataset.labelLight:t.dataset.labelDark);let r=document.querySelector(`meta[name="theme-color"]`);r&&(r.content=n?`#10141c`:`#f9fafb`)};t?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t,e.style.colorScheme=t;try{localStorage.setItem(`allenge-theme`,t)}catch{}n(),dispatchEvent(new CustomEvent(`allenge:themechange`,{detail:{theme:t}}))}),n();var r=document.querySelector(`.mobile-menu`);document.addEventListener(`click`,e=>{r?.open&&!r.contains(e.target)&&(r.open=!1)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r?.open&&(r.open=!1,r.querySelector(`summary`)?.focus())}),document.querySelectorAll(`[data-fallback-image]`).forEach(e=>{let t=()=>e.closest(`[data-image-shell]`)?.classList.add(`is-image-error`);e.addEventListener(`error`,t),e.complete&&e.naturalWidth===0&&t()});</script></body></html>

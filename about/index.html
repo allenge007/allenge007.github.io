@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.0.9"><meta name="description" content="关于研究、学习，以及把问题、知识与算力组织成清晰工作流的尝试。"><meta name="theme-color" content="#f9fafb"><style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style><link rel="canonical" href="https://www.allenge.me/about/"><link rel="alternate" hreflang="en" href="https://www.allenge.me/en/about/"><link rel="alternate" type="application/rss+xml" title="Allenge RSS" href="/rss.xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/knot.svg" type="image/svg+xml"><title>研究与学习 · Allenge</title><meta property="og:type" content="website"><meta property="og:title" content="研究与学习 · Allenge"><meta property="og:description" content="关于研究、学习，以及把问题、知识与算力组织成清晰工作流的尝试。"><meta property="og:url" content="https://www.allenge.me/about/"><meta property="og:site_name" content="Allenge"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://www.allenge.me/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Allenge · 研究札记与日常"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="研究与学习 · Allenge"><meta name="twitter:description" content="关于研究、学习，以及把问题、知识与算力组织成清晰工作流的尝试。"><meta name="twitter:image" content="https://www.allenge.me/og.png"><meta name="twitter:image:alt" content="Allenge · 研究札记与日常"><noscript><style>
+        [data-theme-toggle], [data-search-status], [data-notes-nav-open], .notes-font-controls { display: none !important; }
+      </style></noscript><script>
+      (() => {
+        const root = document.documentElement;
+        let theme = 'light';
+        try {
+          const saved = localStorage.getItem('allenge-theme');
+          theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#10141c' : '#f9fafb';
+      })();
+    </script><script>
+      (() => {
+        // Deep links open at a passage. Reserve shared cover transitions for
+        // page-to-page navigation so a slow response never animates the wrong section.
+        addEventListener('pageswap', ({ activation, viewTransition }) => {
+          if (viewTransition && activation?.entry?.url?.includes('#')) {
+            viewTransition.skipTransition();
+          }
+        });
+        if (!location.hash) return;
+        const root = document.documentElement;
+        // Leave reloads and history traversal to native scroll restoration.
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+          root.style.scrollBehavior = 'auto';
+          addEventListener('pageshow', () => requestAnimationFrame(() => {
+            root.style.removeProperty('scroll-behavior');
+          }), { once: true });
+          return;
+        }
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        const expect = document.createElement('link');
+        expect.rel = 'expect';
+        expect.href = location.hash;
+        expect.setAttribute('blocking', 'render');
+        document.head.append(expect);
+        root.style.scrollBehavior = 'auto';
+        root.style.overflowAnchor = 'none';
+        const landing = new AbortController();
+        const { signal } = landing;
+        const align = () => {
+          if (!signal.aborted) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        };
+        // Line breaks can change while the HTML is still streaming, before
+        // deferred scripts have run. Adjust during layout, before painting.
+        const layout = new ResizeObserver(align);
+        layout.observe(root);
+        const release = (event) => {
+          landing.abort();
+          layout.disconnect();
+          root.style.removeProperty('overflow-anchor');
+          const restore = () => root.style.removeProperty('scroll-behavior');
+          // An early gesture can finish before the browser resolves :target.
+          // Cancel that one pending native scroll at the reader's position.
+          if (!event || event.type === 'hashchange' || event.type === 'pagehide' ||
+              document.readyState === 'complete' || document.querySelector(':target')) return restore();
+          const hash = location.hash;
+          document.addEventListener('DOMContentLoaded', () => {
+            const top = scrollY;
+            requestAnimationFrame(() => {
+              if (location.hash === hash) scrollTo({ top, behavior: 'instant' });
+              restore();
+            });
+          }, { once: true });
+        };
+        // Once the reader interacts, late font loads must never move them back.
+        for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+          addEventListener(event, release, { signal, passive: true, capture: true });
+        }
+        // The first paint can precede deferred modules and DOMContentLoaded.
+        addEventListener('pagereveal', align, { signal, once: true });
+        document.addEventListener('readystatechange', () => {
+          if (document.getElementById(id)) align();
+          else release();
+        }, { signal, once: true });
+        addEventListener('load', async () => {
+          await document.fonts.ready;
+          requestAnimationFrame(() => {
+            if (signal.aborted) return;
+            align();
+            release();
+          });
+        }, { signal, once: true });
+      })();
+    </script><script>(function(){const measurementId = "G-Q64PQRHYP9";
+const productionOrigin = "https://www.allenge.me";
+
+        if (location.origin === productionOrigin) {
+          const script = document.createElement('script');
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+          script.async = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          gtag('js', new Date());
+          gtag('config', measurementId, { anonymize_ip: true });
+          document.head.append(script);
+        }
+      })();</script><link rel="stylesheet" href="/_assets/BaseLayout.DWUxk1Ru.css"><link rel="stylesheet" href="/_assets/about.dcyb3JdS.css"></head><body><a class="skip-link" href="#main-content">跳到主要内容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Allenge 首页"><svg class="brand-symbol" width="36" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><ellipse rx="8" ry="17" transform="rotate(20)"></ellipse><ellipse rx="8" ry="17" transform="rotate(80)"></ellipse><ellipse rx="8" ry="17" transform="rotate(140)"></ellipse></svg><span>Allenge</span></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a href="/projects/">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/" aria-current="page">关于</a></nav><div class="header-actions"><a class="search-link" href="/search/" aria-label="搜索"><svg aria-hidden="true" class="icon icon-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg></a><button class="theme-toggle" type="button" data-theme-toggle data-label-dark="切换到深色模式" data-label-light="切换到浅色模式" aria-label="切换到深色模式" aria-pressed="false"><svg aria-hidden="true" class="icon icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"></path></svg><svg aria-hidden="true" class="icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 12a4.3 4.3 0 1 1-8.6 0 4.3 4.3 0 1 1 8.6 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></button><a class="language-link" href="/en/about/" aria-label="Switch to English">EN</a><details class="mobile-menu"><summary aria-label="导航菜单"><span></span><span></span></summary><nav aria-label="移动端导航"><a href="/">首页</a><a href="/projects/">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/" aria-current="page">关于</a></nav></details></div></div></header><main id="main-content" data-pagefind-body="true" data-pagefind-filter="lang:zh"><article class="about-page shell"><header class="about-hero"><div class="about-hero-copy"><p class="section-kicker">About / Research notes</p><h1>研究与学习</h1><p>我是 Allenge，在中山大学读计算机科学与技术，曾参加算法竞赛。我做科研工具和个人 AI 基础设施，关注研究记录的可追溯性和跨项目的知识复用。</p><div class="about-links"><a href="mailto:chenzhy337@mail2.sysu.edu.cn">写邮件 <span aria-hidden="true">↗</span></a><a href="https://github.com/allenge007">GitHub <span aria-hidden="true">↗</span></a></div></div><div class="about-mascot-stage" data-astro-cid-k42dpttq><span class="about-mascot-orbit" aria-hidden="true" data-astro-cid-k42dpttq></span><button type="button" class="about-mascot" data-about-mascot data-about-state="waiting" data-running-right="/_assets/monthly-salary-cat-running-right.BVB3DLxb.gif" data-running-left="/_assets/monthly-salary-cat-running-left.BIdS_Iea.gif" data-failed="/_assets/monthly-salary-cat-failed.DY9H6Vu1.gif" data-waiting="/_assets/monthly-salary-cat-waiting.DlfgBqGV.gif" aria-label="月薪猫：等待时偶尔摸鱼，悬停或键盘聚焦时来回奔跑，点击时短暂失意" data-astro-cid-k42dpttq><picture data-astro-cid-k42dpttq><source media="(prefers-reduced-motion: reduce)" srcset="/_assets/monthly-salary-cat-about-static.Cg0eXLQH.webp" type="image/webp" data-astro-cid-k42dpttq><img src="/_assets/monthly-salary-cat-waiting.DlfgBqGV.gif" alt="" width="192" height="208" loading="eager" decoding="async" data-about-mascot-image data-fallback-image data-astro-cid-k42dpttq></picture></button></div><script type="module">var e=window.matchMedia(`(prefers-reduced-motion: reduce)`);document.querySelectorAll(`[data-about-mascot]`).forEach(t=>{let n=t.querySelector(`[data-about-mascot-image]`);if(!n)return;let r={"running-right":t.dataset.runningRight,"running-left":t.dataset.runningLeft,failed:t.dataset.failed,waiting:t.dataset.waiting},i,a,o,s,c=!1,l=!1,u=!0,d=!1;Object.values(r).forEach(e=>{if(!e)return;let t=new Image;t.src=e});let f=e=>{e!==void 0&&window.clearTimeout(e)},p=i=>{let a=r[i];!a||e.matches||t.dataset.aboutState===i||(f(s),t.classList.add(`is-switching`),s=window.setTimeout(()=>{n.src=a,t.dataset.aboutState=i,window.requestAnimationFrame(()=>t.classList.remove(`is-switching`))},90))},m=()=>c||l,h=()=>{f(i),!(e.matches||document.hidden||m())&&(i=window.setTimeout(()=>{p(`failed`),o=window.setTimeout(()=>{p(`waiting`),h()},3200)},9e3+Math.random()*5e3))},g=()=>{f(i),f(o),f(a);let t=u?`running-right`:`running-left`;u=!u,p(t),e.matches||(a=window.setTimeout(g,2600))},_=()=>{f(a),f(o),m()?g():(p(`waiting`),h())};t.addEventListener(`pointerenter`,e=>{e.pointerType!==`touch`&&(c=!0,g())}),t.addEventListener(`pointerleave`,e=>{e.pointerType!==`touch`&&(c=!1,_())}),t.addEventListener(`pointerdown`,()=>{d=!0,window.setTimeout(()=>{d=!1},0)}),t.addEventListener(`focus`,()=>{if(d){d=!1;return}l=!0,g()}),t.addEventListener(`blur`,()=>{l=!1,_()}),t.addEventListener(`click`,()=>{f(i),f(a),f(o),p(`failed`),o=window.setTimeout(_,3200)}),document.addEventListener(`visibilitychange`,()=>{document.hidden?(f(i),f(a),f(o)):_()}),e.addEventListener(`change`,()=>{f(i),f(a),f(o),e.matches||_()}),h()});</script></header><section class="about-work" aria-labelledby="about-work-heading"><div class="about-section-heading"><div><p class="section-kicker">Current work</p><h2 id="about-work-heading">最近在做</h2></div><span>2026</span></div><div class="about-work-list"><article class="about-work-item"><span class="about-work-index">01</span><div><h3><a href="/projects/protein-studio/">Protein Studio <span aria-hidden="true">↗</span></a></h3><p>蛋白质研究工作台，集中展示进度、记录详情和研究笔记的修订历史。</p></div><a class="about-language-link" href="/en/projects/protein-studio/" lang="en">English</a></article><article class="about-work-item"><span class="about-work-index">02</span><div><h3><a href="/projects/ai-infra/">AI Infra <span aria-hidden="true">↗</span></a></h3><p>我搭建的个人 AI 中枢。不同助手可以共用 Memory Hub 与 Horon 的记忆、Hefu 的知识库和 Compute Hub 的算力调度服务。</p></div><a class="about-language-link" href="/en/projects/ai-infra/" lang="en">English</a></article></div></section><div class="about-grid"><section><p class="section-kicker">Background</p><h2>计算机科学本科阶段</h2><p>在中山大学计算机学院学习算法、操作系统、计算机网络、数据库、机器学习与最优化。预计 2027 年毕业。IELTS Academic 7.0。</p></section><section><p class="section-kicker">Research</p><h2>Research Agent 与可执行推理</h2><p><a href="/projects/idagent/">IDAgent</a> 研究如何在研究构想与数据集之间做双向检索和构思，稿件仍在准备中。<a href="/projects/geosketch-cot/">GeoSketch-CoT</a> 把几何作图步骤转成可编辑、可验证的 SVG 草稿。</p></section><section><p class="section-kicker">Contests</p><h2>算法竞赛与程序设计</h2><p>曾获 ICPC 亚洲区域赛上海站银牌、CCPC 全国邀请赛广东站金牌、CCF CAT 总决赛银牌，以及两届中山大学程序设计竞赛一等奖。</p></section><section><p class="section-kicker">Methods</p><h2>方法与工具</h2><p>日常使用 Python、C++ 与 PyTorch，也接触 RAG、Faiss、CUDA、MPI 和 Docker。工程之外，重视实验设计、可复现评估，以及把复杂过程写清楚。</p></section></div><section class="about-honors" aria-labelledby="about-honors-heading"><p class="section-kicker">Background</p><h2 id="about-honors-heading">教育与荣誉</h2><div class="education-card"><span class="education-period">2023 — 2027</span><div><h3>计算机科学与技术 · 工学学士（预计）</h3><p class="education-school">中山大学计算机学院</p><p>课程覆盖数据结构与算法、操作系统、计算机网络、数据库、机器学习与最优化。</p></div></div><ol class="honors-list"><li><time>2025.12</time><span>ICPC 亚洲区域赛（上海）银牌</span></li><li><time>2024.06</time><span>CCPC 全国邀请赛（广东）金牌</span></li><li><time>2024.07</time><span>CCF CAT 算法精英赛总决赛银牌</span></li><li><time>2024 / 2025</time><span>中山大学程序设计竞赛一等奖</span></li></ol></section></article></main><footer class="site-footer" data-pagefind-ignore><div class="shell footer-inner"><div><p class="footer-name">Allenge</p><p>广州 · 中山大学</p></div><div class="footer-links"><a href="https://github.com/allenge007">GitHub</a><a href="mailto:chenzhy337@mail2.sysu.edu.cn">邮件</a><a href="/rss.xml">RSS</a><a href="#main-content">回到页首 ↑</a></div><p class="footer-meta">© 2026 Allenge</p></div></footer><dialog id="journal-search" class="find" data-locale="zh" data-initial="[{&quot;title&quot;:&quot;Protein Studio&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/protein-studio/&quot;},{&quot;title&quot;:&quot;AI Infra&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/ai-infra/&quot;},{&quot;title&quot;:&quot;期末周生存报告&quot;,&quot;kind&quot;:&quot;post&quot;,&quot;url&quot;:&quot;/blog/2026/01/15/2026.1.15/&quot;},{&quot;title&quot;:&quot;快速傅立叶变换&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/FFT/&quot;},{&quot;title&quot;:&quot;信号与系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/&quot;},{&quot;title&quot;:&quot;最优化理论&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/optimization_theory/&quot;},{&quot;title&quot;:&quot;操作系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/os/&quot;},{&quot;title&quot;:&quot;人工智能&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/ai/&quot;}]" data-pagefind-ignore aria-label="站内搜索" data-astro-cid-e66w4awt><div class="find-paper" data-astro-cid-e66w4awt><div class="find-bar" data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-search" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg><input type="search" role="combobox" aria-autocomplete="list" aria-controls="find-options" aria-expanded="true" placeholder="搜索项目、文章与笔记" aria-label="搜索项目、文章与笔记" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-astro-cid-e66w4awt><button type="button" class="find-clear" aria-label="清空搜索" hidden data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button><button type="button" class="find-dismiss" aria-label="关闭搜索" data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>Esc</kbd><span data-astro-cid-e66w4awt>取消</span></button></div><div class="find-filters" data-astro-cid-e66w4awt><div role="group" aria-label="搜索范围" data-astro-cid-e66w4awt><button type="button" data-scope="all" aria-pressed="true" data-astro-cid-e66w4awt>全部</button><button type="button" data-scope="project" aria-pressed="false" data-astro-cid-e66w4awt>项目</button><button type="button" data-scope="post" aria-pressed="false" data-astro-cid-e66w4awt>写作</button><button type="button" data-scope="note" aria-pressed="false" data-astro-cid-e66w4awt>笔记</button></div><span class="find-status" role="status" aria-live="polite" data-astro-cid-e66w4awt></span></div><div class="find-scroll" data-astro-cid-e66w4awt><div id="find-options" role="listbox" aria-label="搜索结果" data-astro-cid-e66w4awt></div><p class="find-message" hidden data-astro-cid-e66w4awt></p><button type="button" class="find-more" hidden data-astro-cid-e66w4awt>显示更多结果</button></div><div class="find-help" aria-hidden="true" data-astro-cid-e66w4awt><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↑</kbd><kbd data-astro-cid-e66w4awt>↓</kbd> 选择</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↵</kbd> 打开</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>/</kbd> 快速搜索</span></div></div><template data-astro-cid-e66w4awt><a class="find-result" role="option" tabindex="-1" data-astro-cid-e66w4awt><span class="find-kind" data-astro-cid-e66w4awt></span><span class="find-text" data-astro-cid-e66w4awt><span class="find-title" data-astro-cid-e66w4awt></span><span class="find-excerpt" hidden data-astro-cid-e66w4awt></span></span><svg aria-hidden="true" class="icon icon-right" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a></template></dialog><script type="module" src="/_assets/SearchDialog.astro_astro_type_script_index_0_lang.BkKxusAe.js"></script><script type="module">var e=document.documentElement,t=document.querySelector(`[data-theme-toggle]`),n=()=>{if(!t)return;let n=e.dataset.theme===`dark`;t.setAttribute(`aria-pressed`,String(n)),t.setAttribute(`aria-label`,n?t.dataset.labelLight:t.dataset.labelDark);let r=document.querySelector(`meta[name="theme-color"]`);r&&(r.content=n?`#10141c`:`#f9fafb`)};t?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t,e.style.colorScheme=t;try{localStorage.setItem(`allenge-theme`,t)}catch{}n(),dispatchEvent(new CustomEvent(`allenge:themechange`,{detail:{theme:t}}))}),n();var r=document.querySelector(`.mobile-menu`);document.addEventListener(`click`,e=>{r?.open&&!r.contains(e.target)&&(r.open=!1)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r?.open&&(r.open=!1,r.querySelector(`summary`)?.focus())}),document.querySelectorAll(`[data-fallback-image]`).forEach(e=>{let t=()=>e.closest(`[data-image-shell]`)?.classList.add(`is-image-error`);e.addEventListener(`error`,t),e.complete&&e.naturalWidth===0&&t()});</script></body></html>

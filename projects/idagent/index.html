@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.0.9"><meta name="description" content="我们围绕共享的 Idea–Dataset 科研记忆，同时实现从研究想法检索数据集，以及从数据集检索先例并生成研究构思的两条路径。"><meta name="theme-color" content="#f9fafb"><style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style><link rel="canonical" href="https://www.allenge.me/projects/idagent/"><link rel="alternate" hreflang="en" href="https://www.allenge.me/en/projects/idagent/"><link rel="alternate" type="application/rss+xml" title="Allenge RSS" href="/rss.xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/knot.svg" type="image/svg+xml"><title>IDAgent：构想—数据集双向发现 · Allenge</title><meta property="og:type" content="website"><meta property="og:title" content="IDAgent：构想—数据集双向发现 · Allenge"><meta property="og:description" content="我们围绕共享的 Idea–Dataset 科研记忆，同时实现从研究想法检索数据集，以及从数据集检索先例并生成研究构思的两条路径。"><meta property="og:url" content="https://www.allenge.me/projects/idagent/"><meta property="og:site_name" content="Allenge"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://www.allenge.me/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Allenge · 研究札记与日常"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="IDAgent：构想—数据集双向发现 · Allenge"><meta name="twitter:description" content="我们围绕共享的 Idea–Dataset 科研记忆，同时实现从研究想法检索数据集，以及从数据集检索先例并生成研究构思的两条路径。"><meta name="twitter:image" content="https://www.allenge.me/og.png"><meta name="twitter:image:alt" content="Allenge · 研究札记与日常"><noscript><style>
+        [data-theme-toggle], [data-search-status], [data-notes-nav-open], .notes-font-controls { display: none !important; }
+      </style></noscript><script>
+      (() => {
+        const root = document.documentElement;
+        let theme = 'light';
+        try {
+          const saved = localStorage.getItem('allenge-theme');
+          theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#10141c' : '#f9fafb';
+      })();
+    </script><script>
+      (() => {
+        // Deep links open at a passage. Reserve shared cover transitions for
+        // page-to-page navigation so a slow response never animates the wrong section.
+        addEventListener('pageswap', ({ activation, viewTransition }) => {
+          if (viewTransition && activation?.entry?.url?.includes('#')) {
+            viewTransition.skipTransition();
+          }
+        });
+        if (!location.hash) return;
+        const root = document.documentElement;
+        // Leave reloads and history traversal to native scroll restoration.
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+          root.style.scrollBehavior = 'auto';
+          addEventListener('pageshow', () => requestAnimationFrame(() => {
+            root.style.removeProperty('scroll-behavior');
+          }), { once: true });
+          return;
+        }
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        const expect = document.createElement('link');
+        expect.rel = 'expect';
+        expect.href = location.hash;
+        expect.setAttribute('blocking', 'render');
+        document.head.append(expect);
+        root.style.scrollBehavior = 'auto';
+        root.style.overflowAnchor = 'none';
+        const landing = new AbortController();
+        const { signal } = landing;
+        const align = () => {
+          if (!signal.aborted) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        };
+        // Line breaks can change while the HTML is still streaming, before
+        // deferred scripts have run. Adjust during layout, before painting.
+        const layout = new ResizeObserver(align);
+        layout.observe(root);
+        const release = (event) => {
+          landing.abort();
+          layout.disconnect();
+          root.style.removeProperty('overflow-anchor');
+          const restore = () => root.style.removeProperty('scroll-behavior');
+          // An early gesture can finish before the browser resolves :target.
+          // Cancel that one pending native scroll at the reader's position.
+          if (!event || event.type === 'hashchange' || event.type === 'pagehide' ||
+              document.readyState === 'complete' || document.querySelector(':target')) return restore();
+          const hash = location.hash;
+          document.addEventListener('DOMContentLoaded', () => {
+            const top = scrollY;
+            requestAnimationFrame(() => {
+              if (location.hash === hash) scrollTo({ top, behavior: 'instant' });
+              restore();
+            });
+          }, { once: true });
+        };
+        // Once the reader interacts, late font loads must never move them back.
+        for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+          addEventListener(event, release, { signal, passive: true, capture: true });
+        }
+        // The first paint can precede deferred modules and DOMContentLoaded.
+        addEventListener('pagereveal', align, { signal, once: true });
+        document.addEventListener('readystatechange', () => {
+          if (document.getElementById(id)) align();
+          else release();
+        }, { signal, once: true });
+        addEventListener('load', async () => {
+          await document.fonts.ready;
+          requestAnimationFrame(() => {
+            if (signal.aborted) return;
+            align();
+            release();
+          });
+        }, { signal, once: true });
+      })();
+    </script><script>(function(){const measurementId = "G-Q64PQRHYP9";
+const productionOrigin = "https://www.allenge.me";
+
+        if (location.origin === productionOrigin) {
+          const script = document.createElement('script');
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+          script.async = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          gtag('js', new Date());
+          gtag('config', measurementId, { anonymize_ip: true });
+          document.head.append(script);
+        }
+      })();</script><link rel="stylesheet" href="/_assets/BaseLayout.DWUxk1Ru.css"><link rel="stylesheet" href="/_assets/ProjectDetail.CSFNzCFG.css"><style>.prose{--reading-measure:68ch;--code-bg:#f0f3f8;--code-ink:#263247;max-width:var(--reading-measure);color:var(--ink-soft);overflow-wrap:anywhere;margin:clamp(30px,5vw,54px) auto 0;font-size:clamp(1.02rem,1.14vw,1.12rem);line-height:1.92}:root[data-theme=dark] .prose{--code-bg:#171e2a;--code-ink:#e0e6f0}.prose>:first-child{margin-top:0}.prose>:last-child{margin-bottom:0}.prose p{margin:0 0 1.48em}.prose :is(h2,h3,h4){color:var(--ink);text-wrap:pretty;line-height:1.38}.prose h2{border-top:1px solid var(--line);font:480 clamp(1.72rem, 3vw, 2.25rem)/1.3 var(--serif);letter-spacing:-.025em;margin:2.35em 0 .78em;padding-top:.62em}:lang(zh-CN) .prose h2{letter-spacing:-.02em;font-weight:600}.prose h3{margin:1.8em 0 .55em;font-size:1.3em;font-weight:570}.prose h4{margin:1.55em 0 .5em;font-size:1.1em;font-weight:600}.prose :is(ul,ol){margin:0 0 1.55em;padding-left:1.4em}.prose li{margin:.3em 0;padding-left:.18em}.prose li::marker{color:var(--blue)}.prose li>:is(ul,ol){margin-block:.45em}.prose a{color:var(--blue-strong);text-decoration-color:color-mix(in srgb, var(--blue) 48%, transparent)}.prose a:hover{color:var(--blue);text-decoration-color:currentColor}.prose strong{color:var(--ink);font-weight:650}.prose blockquote{border-left:2px solid var(--blue);color:var(--muted);margin:1.9em 0;padding:.15em 0 .15em 1.15em}.prose blockquote>:last-child{margin-bottom:0}.prose hr{background:var(--line);border:0;height:1px;margin:2.7em 0}.prose :not(pre)>code{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:.83em/1.5 var(--mono);overflow-wrap:anywhere;border-radius:3px;padding:.12em .36em}.prose pre{border:1px solid var(--line);max-width:100%;font:.84rem/1.72 var(--mono);tab-size:2;-webkit-overflow-scrolling:touch;border-radius:5px;margin:1.65em 0 1.9em;padding:clamp(15px,2.2vw,22px);overflow:auto;background:var(--code-bg)!important;color:var(--code-ink)!important}.prose pre code{min-width:max-content;color:inherit;font:inherit;display:block}:root[data-theme=dark] .prose pre code span{color:var(--shiki-dark,inherit)!important}.prose pre[data-language=mermaid]{white-space:pre}.prose table{border-collapse:collapse;border-spacing:0;-webkit-overflow-scrolling:touch;width:max-content;max-width:100%;margin:1.7em 0 2em;font-size:.91em;line-height:1.65;display:block;overflow-x:auto}.prose :is(th,td){border:1px solid var(--line);text-align:left;vertical-align:top;min-width:7em;padding:.68em .85em}.prose th{background:var(--surface);color:var(--ink);font-weight:590}.prose tr:nth-child(2n) td{background:color-mix(in srgb, var(--surface) 52%, transparent)}.prose figure{margin:1.85em 0 2em}.prose img{border:1px solid var(--line);border-radius:3px;width:100%;height:auto}.prose figcaption{color:var(--muted);text-align:center;margin-top:.68em;font-size:.82em;line-height:1.55}.prose :is(.callout,.project-callout){border:1px solid var(--line);border-left:2px solid var(--blue);background:var(--surface);color:var(--ink-soft);margin:1.8em 0 2em;padding:1em 1.2em .05em;font-size:.94em}.prose :is(.callout,.project-callout)>:last-child{margin-bottom:1em}.prose :is(.callout,.project-callout) strong{margin-bottom:.3em;display:block}.prose .katex-display{text-align:left;-webkit-overflow-scrolling:touch;max-width:100%;margin:1.8em 0;padding:.35em 0 .55em;overflow:auto hidden}.prose .mermaid{border:1px solid var(--line);background:var(--surface-raised);text-align:center;max-width:100%;margin:1.8em 0;padding:1em;overflow-x:auto}.prose .mermaid svg{max-width:100%;height:auto}@media (width<=600px){.prose{font-size:1rem;line-height:1.85}.prose h2{margin-top:2em}.prose :is(th,td){min-width:6em;padding:.56em .65em}}
+.drawing[data-astro-cid-gxoqqabs]{aspect-ratio:4/3;width:100%;color:var(--blue);pointer-events:none;--draw:1;position:relative}.drawing-cover[data-astro-cid-gxoqqabs]{aspect-ratio:auto;opacity:.64;height:100%;position:absolute;inset:0}.drawing[data-astro-cid-gxoqqabs]>[data-astro-cid-gxoqqabs]:is(img,svg){width:100%;max-width:none;height:100%;position:absolute;inset:0}.drawing[data-astro-cid-gxoqqabs] svg[data-astro-cid-gxoqqabs]{overflow:visible}[data-enhanced] .drawing[data-astro-cid-gxoqqabs]{position:absolute;inset:0}[data-theme=dark] .still[data-astro-cid-gxoqqabs]{filter:invert()hue-rotate(180deg)}[data-rendered] .still[data-astro-cid-gxoqqabs],[data-enhanced] .drawing-cover[data-astro-cid-gxoqqabs]{display:none}.registration[data-astro-cid-gxoqqabs]{stroke:var(--line-strong);stroke-width:1.2px}.draw-line[data-astro-cid-gxoqqabs]{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--draw));stroke-width:1.45px}.secondary[data-astro-cid-gxoqqabs]{stroke:var(--line-strong);stroke-width:1.25px}.dot[data-astro-cid-gxoqqabs]{fill:currentColor;stroke:var(--page)}.rim[data-astro-cid-gxoqqabs]{stroke-width:1.25px;stroke:color-mix(in srgb, currentColor 70%, transparent)}.fill[data-astro-cid-gxoqqabs]{fill:var(--blue)}.core[data-astro-cid-gxoqqabs]{fill:var(--page);stroke:none}.wash[data-astro-cid-gxoqqabs]{fill:var(--blue-soft);stroke:none}text[data-astro-cid-gxoqqabs]{font:500 22px var(--mono);stroke:var(--page);fill:var(--ink-soft);stroke-width:6px;paint-order:stroke;stroke-linejoin:round}.italic[data-astro-cid-gxoqqabs]{font:italic 470 31px var(--serif);letter-spacing:-.015em}.small[data-astro-cid-gxoqqabs]{font-size:19px}.note[data-astro-cid-gxoqqabs]{stroke:var(--blue-soft);fill:var(--blue)}@media (width<=760px){text[data-astro-cid-gxoqqabs]{font-size:27px}.note[data-astro-cid-gxoqqabs]{font-size:21px}.italic[data-astro-cid-gxoqqabs]{font-size:34px}}
+@layer astro.images{:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}}
+</style><link rel="stylesheet" href="/_assets/InkStory.DKcBR9TU.css"></head><body><a class="skip-link" href="#main-content">跳到主要内容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Allenge 首页"><svg class="brand-symbol" width="36" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><ellipse rx="8" ry="17" transform="rotate(20)"></ellipse><ellipse rx="8" ry="17" transform="rotate(80)"></ellipse><ellipse rx="8" ry="17" transform="rotate(140)"></ellipse></svg><span>Allenge</span></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a href="/projects/" aria-current="page">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/">关于</a></nav><div class="header-actions"><a class="search-link" href="/search/" aria-label="搜索"><svg aria-hidden="true" class="icon icon-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg></a><button class="theme-toggle" type="button" data-theme-toggle data-label-dark="切换到深色模式" data-label-light="切换到浅色模式" aria-label="切换到深色模式" aria-pressed="false"><svg aria-hidden="true" class="icon icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"></path></svg><svg aria-hidden="true" class="icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 12a4.3 4.3 0 1 1-8.6 0 4.3 4.3 0 1 1 8.6 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></button><a class="language-link" href="/en/projects/idagent/" aria-label="Switch to English">EN</a><details class="mobile-menu"><summary aria-label="导航菜单"><span></span><span></span></summary><nav aria-label="移动端导航"><a href="/">首页</a><a href="/projects/" aria-current="page">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/">关于</a></nav></details></div></div></header><main id="main-content" data-pagefind-body="true" data-pagefind-filter="lang:zh"><span hidden data-pagefind-filter="kind:project"></span><article class="project-detail shell" data-astro-cid-bmrowvrh><header class="detail-header" data-astro-cid-bmrowvrh><a class="back-link" href="/projects/#archive" data-astro-cid-bmrowvrh><svg aria-hidden="true" class="icon icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"></path></svg> 返回项目</a><p class="section-kicker" data-astro-cid-bmrowvrh>2026 · 研究设计、语料构建与系统实现</p><h1 data-astro-cid-bmrowvrh>IDAgent：构想—数据集双向发现</h1><p class="detail-lede" data-astro-cid-bmrowvrh>我们围绕共享的 Idea–Dataset 科研记忆，同时实现从研究想法检索数据集，以及从数据集检索先例并生成研究构思的两条路径。</p><dl class="project-detail-metrics" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>217,942</dt><dd data-astro-cid-bmrowvrh>Idea–Dataset 对齐记录</dd></div><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>64,252</dt><dd data-astro-cid-bmrowvrh>来源论文</dd></div><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>0.3334</dt><dd data-astro-cid-bmrowvrh>最佳 Relaxed MRR</dd></div></dl></header><section class="experiment" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><p class="section-kicker" data-astro-cid-bmrowvrh>科研智能体</p><h2 data-astro-cid-bmrowvrh>有了研究想法，去哪里找合适的数据？</h2><p data-astro-cid-bmrowvrh>我们从 64,252 篇论文里整理出研究想法和数据集的对应关系。试着改变评判标准，观察检索结果的排名如何反映在分数上。</p></div><figure class="retrieval" aria-label="IDAgent 检索实验对比" data-retrieval data-results="{&quot;AI&quot;:{&quot;MRR&quot;:[[0.1426,0.2957],[0.1326,0.2798],[0.1273,0.2722]],&quot;R@10&quot;:[[0.2764,0.5802],[0.2446,0.5482],[0.2257,0.5097]]},&quot;Database&quot;:{&quot;MRR&quot;:[[0.1809,0.3334],[0.17,0.2774],[0.1433,0.3052]],&quot;R@10&quot;:[[0.3511,0.6546],[0.3559,0.6494],[0.2583,0.5789]]}}" data-astro-cid-oqoukgcp><div class="settings" hidden data-astro-cid-oqoukgcp><div role="group" aria-label="论文领域" data-astro-cid-oqoukgcp><button data-domain="AI" aria-pressed="true" data-astro-cid-oqoukgcp>AI</button><button data-domain="Database" aria-pressed="false" data-astro-cid-oqoukgcp>Database</button></div><div role="group" aria-label="评估指标" data-astro-cid-oqoukgcp><button data-metric="MRR" aria-pressed="true" data-astro-cid-oqoukgcp>MRR</button><button data-metric="R@10" aria-pressed="false" data-astro-cid-oqoukgcp>R@10</button></div></div><div class="compare" aria-live="polite" aria-atomic="true" data-astro-cid-oqoukgcp><div class="legend" data-astro-cid-oqoukgcp><b data-current data-astro-cid-oqoukgcp>AI / MRR</b><span data-astro-cid-oqoukgcp>原标注</span><span data-astro-cid-oqoukgcp>含同簇候选</span></div><div class="row" style="--a: 35.65%; --b: 73.92500000000001%" data-astro-cid-oqoukgcp><span data-astro-cid-oqoukgcp>随机划分</span><div class="plot" data-astro-cid-oqoukgcp><i aria-hidden="true" data-astro-cid-oqoukgcp></i><span class="value first" data-astro-cid-oqoukgcp><span class="sr-only" data-astro-cid-oqoukgcp>原标注 </span><span data-a data-astro-cid-oqoukgcp>0.1426</span></span><span class="value second" data-astro-cid-oqoukgcp><span class="sr-only" data-astro-cid-oqoukgcp>含同簇候选 </span><span data-b data-astro-cid-oqoukgcp>0.2957</span></span></div></div><div class="row" style="--a: 33.15%; --b: 69.95%" data-astro-cid-oqoukgcp><span data-astro-cid-oqoukgcp>新数据集</span><div class="plot" data-astro-cid-oqoukgcp><i aria-hidden="true" data-astro-cid-oqoukgcp></i><span class="value first" data-astro-cid-oqoukgcp><span class="sr-only" data-astro-cid-oqoukgcp>原标注 </span><span data-a data-astro-cid-oqoukgcp>0.1326</span></span><span class="value second" data-astro-cid-oqoukgcp><span class="sr-only" data-astro-cid-oqoukgcp>含同簇候选 </span><span data-b data-astro-cid-oqoukgcp>0.2798</span></span></div></div><div class="row" style="--a: 31.825%; --b: 68.05%" data-astro-cid-oqoukgcp><span data-astro-cid-oqoukgcp>新想法</span><div class="plot" data-astro-cid-oqoukgcp><i aria-hidden="true" data-astro-cid-oqoukgcp></i><span class="value first" data-astro-cid-oqoukgcp><span class="sr-only" data-astro-cid-oqoukgcp>原标注 </span><span data-a data-astro-cid-oqoukgcp>0.1273</span></span><span class="value second" data-astro-cid-oqoukgcp><span class="sr-only" data-astro-cid-oqoukgcp>含同簇候选 </span><span data-b data-astro-cid-oqoukgcp>0.2722</span></span></div></div><div class="axis" aria-hidden="true" data-astro-cid-oqoukgcp><span data-astro-cid-oqoukgcp>0.0</span><span data-astro-cid-oqoukgcp>0.1</span><span data-astro-cid-oqoukgcp>0.2</span><span data-astro-cid-oqoukgcp>0.3</span><span data-astro-cid-oqoukgcp>0.4</span></div></div><figcaption data-astro-cid-oqoukgcp><span data-astro-cid-oqoukgcp>MRR 是正确数据集排名倒数的平均值。排在第一计 1，第二计 ½。</span><span hidden data-astro-cid-oqoukgcp>R@10 衡量前十个候选中找回了多少相关数据集。</span></figcaption></figure><script type="module">document.querySelectorAll(`[data-retrieval]`).forEach(e=>{let t=JSON.parse(e.dataset.results),n=e.querySelectorAll(`button`),r=`AI`,i=`MRR`;n.forEach(a=>a.addEventListener(`click`,()=>{r=a.dataset.domain??r,i=a.dataset.metric??i;let o=i===`R@10`,s=o?.8:.4;n.forEach(e=>e.setAttribute(`aria-pressed`,String(e.dataset.domain===r||e.dataset.metric===i))),e.querySelector(`[data-current]`).textContent=r+` / `+i,e.querySelectorAll(`.row`).forEach((e,n)=>{let[a,o]=t[r][i][n];e.style.setProperty(`--a`,a/s*100+`%`),e.style.setProperty(`--b`,o/s*100+`%`),e.querySelector(`[data-a]`).textContent=a.toFixed(4),e.querySelector(`[data-b]`).textContent=o.toFixed(4)}),e.querySelectorAll(`.axis > span`).forEach((e,t)=>{e.textContent=(t*s/4).toFixed(1)}),e.querySelectorAll(`figcaption > span`).forEach((e,t)=>{e.hidden=t!==Number(o)})})),e.querySelector(`.settings`).hidden=!1});</script></section><figure class="project-detail-visual" data-image-shell data-astro-cid-bmrowvrh><img src="/project-media/idagent/idagent-architecture.png" alt="IDAgent 的双向研究智能体与离线科研记忆架构" data-theme-image="all" data-fallback-image data-astro-cid-bmrowvrh></figure><div class="project-detail-grid" data-astro-cid-bmrowvrh><div class="project-report prose" data-astro-cid-bmrowvrh><h2 id="为什么要把-idea-与-dataset-放进同一份科研记忆">为什么要把 Idea 与 Dataset 放进同一份科研记忆</h2>
+<p>做科研选题时，我们经常遇到两个镜像问题：有了想法，却不知道哪些数据集真正能够支撑实验；拿到一个有价值的数据集，又很难快速判断它还能打开哪些研究方向。Idea 通常描述目标、假设、方法和贡献，Dataset 则描述变量、样本、模态与边界。它们并不天然共享关键词空间。</p>
+<p>IDAgent 因此不是只做一个数据集搜索框。我们围绕共享的 <code>⟨Idea, Dataset⟩</code> 记忆，设计 Idea-to-Dataset 检索和 Dataset-to-Idea 研究构思两条在线路径；离线管线负责采集论文、抽取与归一化、语义聚类、检索器重训和索引重建。</p>
+<figure>
+  <img src="/project-media/idagent/idagent-architecture.png" alt="IDAgent 总体架构" loading="lazy">
+  <figcaption>两个任务 Agent 共享同一套向量化科研记忆。Controller、多轮澄清与工具路由属于完整系统设计；当前实验主要验证下方两个核心任务模块。</figcaption>
+</figure>
+<h2 id="从-64252-篇论文构建对齐语料">从 64,252 篇论文构建对齐语料</h2>
+<p>我们选取近五年 CCF A/B 类人工智能与数据库/数据挖掘/信息检索论文，借助 Qwen3-Max 抽取论文中的研究想法与数据集使用关系，再进行数据集描述归一化、重复项合并、质量过滤和语义聚类。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>领域</th><th align="right">Idea–Dataset 对齐记录</th><th align="right">来源论文</th></tr></thead><tbody><tr><td>AI</td><td align="right">165,141</td><td align="right">45,586</td></tr><tr><td>Database</td><td align="right">52,801</td><td align="right">18,666</td></tr><tr><td><strong>合计</strong></td><td align="right"><strong>217,942</strong></td><td align="right"><strong>64,252</strong></td></tr></tbody></table>
+<p>同一份记忆被两个方向共用：检索任务把对齐记录作为跨类型监督，生成任务把历史研究想法作为可以追溯的先例库。在线检索结果还会经过语义簇去重，并附上来源论文，避免只返回一串名称相近但缺少证据的候选。</p>
+<h2 id="idea-to-dataset跨类型语义检索">Idea-to-Dataset：跨类型语义检索</h2>
+<p>ID-SBERT 使用共享参数的双编码器，把研究想法与复合数据集描述映射到同一向量空间。数据集向量提前写入 Faiss，在线只需编码查询并执行 Top-K 近邻检索。训练采用 MultipleNegativesRankingLoss：batch 对角线是已知配对，其余数据集构成批内负例。</p>
+<figure>
+  <img src="/project-media/idagent/idea-to-dataset-workflow.png" alt="Idea-to-Dataset 检索训练与在线查询流程" loading="lazy">
+  <figcaption>ID-SBERT 学习研究意图与数据集描述的跨类型对齐；Faiss 承担在线近邻检索，语义簇用于别名去重与宽松评估。</figcaption>
+</figure>
+<p>我们同时设计 random、dataset cold-start 与 idea cold-start 三种切分。Strict 只接受原标注数据集；Relaxed-ST 也接受同一语义簇中的近等价候选。核心结果如下：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>领域 / 切分</th><th align="right">Strict MRR</th><th align="right">Strict R@10</th><th align="right">Relaxed-ST MRR</th><th align="right">Relaxed-ST R@10</th></tr></thead><tbody><tr><td>AI / random</td><td align="right">0.1426</td><td align="right">0.2764</td><td align="right">0.2957</td><td align="right">0.5802</td></tr><tr><td>AI / dataset</td><td align="right">0.1326</td><td align="right">0.2446</td><td align="right">0.2798</td><td align="right">0.5482</td></tr><tr><td>AI / idea</td><td align="right">0.1273</td><td align="right">0.2257</td><td align="right">0.2722</td><td align="right">0.5097</td></tr><tr><td>Database / random</td><td align="right"><strong>0.1809</strong></td><td align="right">0.3511</td><td align="right"><strong>0.3334</strong></td><td align="right"><strong>0.6546</strong></td></tr><tr><td>Database / dataset</td><td align="right">0.1700</td><td align="right">0.3559</td><td align="right">0.2774</td><td align="right">0.6494</td></tr><tr><td>Database / idea</td><td align="right">0.1433</td><td align="right">0.2583</td><td align="right">0.3052</td><td align="right">0.5789</td></tr></tbody></table>
+<p>任务特定微调在所有 domain / split / evaluation 组合下都超过 BM25、TF-IDF、SVD、ItemCF、Popularity 与 zero-shot SBERT。相对 zero-shot SBERT，Strict MRR 在 AI 上达到约 4.23–5.46 倍，在 Database 上达到约 8.29–11.24 倍。idea split 在两个领域最难或接近最难，说明新研究意图比新数据集描述更开放、更抽象。</p>
+<figure>
+  <img src="/project-media/idagent/retrieval-mrr-by-split.png" alt="IDAgent 在不同冷启动切分上的严格 MRR" loading="lazy">
+  <figcaption>最佳微调模型的 Strict MRR。未见研究想法比未见数据集更具挑战，Database 在三种切分上均高于 AI。</figcaption>
+</figure>
+<h2 id="聚类更适合评价不适合无差别扩充正例">聚类更适合评价，不适合无差别扩充正例</h2>
+<p>我们比较固定阈值 single-threshold 与 LLM 仲裁模糊边的 two-stage clustering。Two-stage 并不是简单提高相似度阈值：AI 中它拒绝 42,269 条高相似但语义不同的边，同时接受 99,131 条低于 0.85 但被判断为语义等价的边。</p>
+<p>覆盖率更高却没有自动带来更好的检索训练。12 个最佳 domain/split/evaluation 配置全部使用 <code>train_scheme=none</code>：不扩充正例时平均 Strict MRR 为 <strong>0.1494</strong>，single-threshold 扩充后降到 <strong>0.0648</strong>，two-stage 扩充后为 <strong>0.0683</strong>。</p>
+<figure>
+  <img src="/project-media/idagent/cluster-coverage.png" alt="两种数据集语义聚类策略的覆盖率" loading="lazy">
+  <figcaption>更高的簇覆盖没有转化为更高的排序指标。当前证据支持“聚类用于去重和宽松评价”，不支持直接把整簇样本加入训练正例。</figcaption>
+</figure>
+<div class="project-callout"><strong>需要保留的负结果</strong>语义等价是有边界的。簇适合修正精确匹配中的假负例，但无差别扩大训练正例会显著模糊 Idea–Dataset 的对应关系。</div>
+<h2 id="dataset-to-idearetrieveadaptreflectoptimize">Dataset-to-Idea：Retrieve–Adapt–Reflect–Optimize</h2>
+<p>反向任务不是把检索器倒过来。系统先解析目标数据集，在约 46K 条 AI 或 19K 条 Database 历史想法中检索先例，再依次完成适配、反思和优化，输出标题、背景、目标、方法、预期结果与创新说明六个字段。测试某个数据集时，与它直接配对的历史想法会从检索池移除，降低泄漏。</p>
+<figure>
+  <img src="/project-media/idagent/dataset-to-idea-raro.png" alt="Dataset-to-Idea 的 RARO 生成流程" loading="lazy">
+  <figcaption>RARO 先检索研究先例，再面向目标数据集适配、反思和修订；LLM-as-a-Judge 只用于离线评分，不参与在线生成。</figcaption>
+</figure>
+<p>在 AI 上，ID-SBERT RAG + Reflection 的 Overall 为 8.26，较未反思版本提高 0.10；Database 上由 8.21 提高到 8.30。增益主要来自 Specificity 与 Relevance，而 Feasibility 并没有同步变高。这符合我们的观察：越具体、越有野心的方法，越容易暴露真实执行约束。</p>
+<p>这些数字仍需要谨慎解释。评分来自单次 LLM-as-a-Judge，不是多人盲评；不同方法保留的候选数不同，Database 的 ID-SBERT 方法只有 515 条，而 BM25 有 1000 条，跨方法均值可能混入覆盖率选择效应。</p>
+<h2 id="本次复现验证了什么也没有验证什么">本次复现验证了什么，也没有验证什么</h2>
+<p>独立复现把分析代码与论文构建放进隔离目录，得到 <strong>32 passed</strong>，并重新编译出 <strong>14 页论文</strong>。论文中的 12 组 Strict / Relaxed-ST 检索指标与生成 CSV 逐项一致。</p>
+<p>但仓库没有原始训练 CSV、逐条生成响应和 Judge 记录，因此目前不能从零重训检索器或重新计算生成均值。论文提到的“抽样 400 个簇、78.5% 为高置信等价簇”也无法由现有归档再次复核：提供的 400 行样本中 <code>manual_label</code> 和 <code>manual_notes</code> 为空。我们会把它保留为论文阶段的启发式审计结果，而不是本次复现重新确认的事实。</p>
+<p>当前项目没有 Web/Gradio/Streamlit Demo；已验证的是共享科研记忆上的检索与检索增强生成模块。下一阶段才会把 Controller、任务路由、多轮澄清、工具调用和用户反馈接成可交互原型，并用真实科研任务评价端到端效用。</p></div><aside class="project-aside" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>当前状态</h2><p data-astro-cid-bmrowvrh>论文准备中 · 核心模块评估完成</p></div><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>我的角色</h2><p data-astro-cid-bmrowvrh>研究设计、语料构建与系统实现</p></div><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>Tech Stack</h2><ul data-astro-cid-bmrowvrh><li data-astro-cid-bmrowvrh>Python</li><li data-astro-cid-bmrowvrh>Sentence-BERT</li><li data-astro-cid-bmrowvrh>Faiss</li><li data-astro-cid-bmrowvrh>RAG</li><li data-astro-cid-bmrowvrh>LLM</li><li data-astro-cid-bmrowvrh>LaTeX</li><li data-astro-cid-bmrowvrh>pytest</li></ul></div></aside></div></article></main><dialog data-viewer data-pagefind-ignore aria-label="图片浏览" data-open-label="放大查看" data-astro-cid-xjzw3fs2><form method="dialog" data-astro-cid-xjzw3fs2><button aria-label="关闭图片" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button></form><div class="viewer-image" data-astro-cid-xjzw3fs2></div><div class="viewer-caption" data-astro-cid-xjzw3fs2><button type="button" data-prev aria-label="上一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-left" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"></path></svg></button><span aria-live="polite" data-astro-cid-xjzw3fs2></span><button type="button" data-next aria-label="下一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-right" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></button></div></dialog><script type="module">var e=document.querySelector(`[data-viewer]`);if(e&&typeof e.showModal==`function`){let t=e.querySelector(`.viewer-image`),n=e.querySelector(`.viewer-caption span`),r=e.querySelector(`[data-prev]`),i=e.querySelector(`[data-next]`),a=Array.from(document.querySelectorAll(`main img[data-zoom], .blog-post .prose img, .post-cover img, .project-report figure img, .project-detail-visual img`)).filter(e=>!e.closest(`a, button`)),o=[],s=0,c=e=>{s=(e+o.length)%o.length;let a=o[s],c=a.cloneNode(!1);c.removeAttribute(`style`),c.removeAttribute(`data-theme-image`),c.loading=`eager`,c.sizes=`96vw`,t.replaceChildren(c),n.textContent=a.alt,r.hidden=i.hidden=o.length<2};a.forEach(t=>{let n=t.closest(`picture`)??t,r=document.createElement(`button`);r.type=`button`,r.className=`zoom-open`,r.setAttribute(`aria-haspopup`,`dialog`),r.setAttribute(`aria-label`,e.dataset.openLabel+` · `+t.alt),t.dataset.themeImage&&(r.dataset.themeImage=t.dataset.themeImage),n.replaceWith(r),r.append(n),r.addEventListener(`click`,()=>{o=a.filter(e=>e.getClientRects().length&&!e.closest(`.is-image-error`)),o.includes(t)&&(c(o.indexOf(t)),e.showModal())})}),r.addEventListener(`click`,()=>c(s-1)),i.addEventListener(`click`,()=>c(s+1)),e.addEventListener(`keydown`,e=>{e.key===`ArrowRight`&&c(s+1),e.key===`ArrowLeft`&&c(s-1)}),e.addEventListener(`click`,n=>{(n.target===e||n.target===t)&&e.close()}),e.addEventListener(`close`,()=>t.replaceChildren())}</script><footer class="site-footer" data-pagefind-ignore><div class="shell footer-inner"><div><p class="footer-name">Allenge</p><p>广州 · 中山大学</p></div><div class="footer-links"><a href="https://github.com/allenge007">GitHub</a><a href="mailto:chenzhy337@mail2.sysu.edu.cn">邮件</a><a href="/rss.xml">RSS</a><a href="#main-content">回到页首 ↑</a></div><p class="footer-meta">© 2026 Allenge</p></div></footer><dialog id="journal-search" class="find" data-locale="zh" data-initial="[{&quot;title&quot;:&quot;Protein Studio&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/protein-studio/&quot;},{&quot;title&quot;:&quot;AI Infra&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/ai-infra/&quot;},{&quot;title&quot;:&quot;期末周生存报告&quot;,&quot;kind&quot;:&quot;post&quot;,&quot;url&quot;:&quot;/blog/2026/01/15/2026.1.15/&quot;},{&quot;title&quot;:&quot;快速傅立叶变换&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/FFT/&quot;},{&quot;title&quot;:&quot;信号与系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/&quot;},{&quot;title&quot;:&quot;最优化理论&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/optimization_theory/&quot;},{&quot;title&quot;:&quot;操作系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/os/&quot;},{&quot;title&quot;:&quot;人工智能&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/ai/&quot;}]" data-pagefind-ignore aria-label="站内搜索" data-astro-cid-e66w4awt><div class="find-paper" data-astro-cid-e66w4awt><div class="find-bar" data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-search" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg><input type="search" role="combobox" aria-autocomplete="list" aria-controls="find-options" aria-expanded="true" placeholder="搜索项目、文章与笔记" aria-label="搜索项目、文章与笔记" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-astro-cid-e66w4awt><button type="button" class="find-clear" aria-label="清空搜索" hidden data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button><button type="button" class="find-dismiss" aria-label="关闭搜索" data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>Esc</kbd><span data-astro-cid-e66w4awt>取消</span></button></div><div class="find-filters" data-astro-cid-e66w4awt><div role="group" aria-label="搜索范围" data-astro-cid-e66w4awt><button type="button" data-scope="all" aria-pressed="true" data-astro-cid-e66w4awt>全部</button><button type="button" data-scope="project" aria-pressed="false" data-astro-cid-e66w4awt>项目</button><button type="button" data-scope="post" aria-pressed="false" data-astro-cid-e66w4awt>写作</button><button type="button" data-scope="note" aria-pressed="false" data-astro-cid-e66w4awt>笔记</button></div><span class="find-status" role="status" aria-live="polite" data-astro-cid-e66w4awt></span></div><div class="find-scroll" data-astro-cid-e66w4awt><div id="find-options" role="listbox" aria-label="搜索结果" data-astro-cid-e66w4awt></div><p class="find-message" hidden data-astro-cid-e66w4awt></p><button type="button" class="find-more" hidden data-astro-cid-e66w4awt>显示更多结果</button></div><div class="find-help" aria-hidden="true" data-astro-cid-e66w4awt><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↑</kbd><kbd data-astro-cid-e66w4awt>↓</kbd> 选择</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↵</kbd> 打开</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>/</kbd> 快速搜索</span></div></div><template data-astro-cid-e66w4awt><a class="find-result" role="option" tabindex="-1" data-astro-cid-e66w4awt><span class="find-kind" data-astro-cid-e66w4awt></span><span class="find-text" data-astro-cid-e66w4awt><span class="find-title" data-astro-cid-e66w4awt></span><span class="find-excerpt" hidden data-astro-cid-e66w4awt></span></span><svg aria-hidden="true" class="icon icon-right" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a></template></dialog><script type="module" src="/_assets/SearchDialog.astro_astro_type_script_index_0_lang.BkKxusAe.js"></script><script type="module">var e=document.documentElement,t=document.querySelector(`[data-theme-toggle]`),n=()=>{if(!t)return;let n=e.dataset.theme===`dark`;t.setAttribute(`aria-pressed`,String(n)),t.setAttribute(`aria-label`,n?t.dataset.labelLight:t.dataset.labelDark);let r=document.querySelector(`meta[name="theme-color"]`);r&&(r.content=n?`#10141c`:`#f9fafb`)};t?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t,e.style.colorScheme=t;try{localStorage.setItem(`allenge-theme`,t)}catch{}n(),dispatchEvent(new CustomEvent(`allenge:themechange`,{detail:{theme:t}}))}),n();var r=document.querySelector(`.mobile-menu`);document.addEventListener(`click`,e=>{r?.open&&!r.contains(e.target)&&(r.open=!1)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r?.open&&(r.open=!1,r.querySelector(`summary`)?.focus())}),document.querySelectorAll(`[data-fallback-image]`).forEach(e=>{let t=()=>e.closest(`[data-image-shell]`)?.classList.add(`is-image-error`);e.addEventListener(`error`,t),e.complete&&e.naturalWidth===0&&t()});</script></body></html>

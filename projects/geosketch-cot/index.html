@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.0.9"><meta name="description" content="我们把几何推理里的“脑内辅助线”变成可以执行、校验、回放和比较的中间状态，并用严格配对实验区分视觉草图与推理协议各自带来的增益。"><meta name="theme-color" content="#f9fafb"><style>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style><link rel="canonical" href="https://www.allenge.me/projects/geosketch-cot/"><link rel="alternate" hreflang="en" href="https://www.allenge.me/en/projects/geosketch-cot/"><link rel="alternate" type="application/rss+xml" title="Allenge RSS" href="/rss.xml"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/knot.svg" type="image/svg+xml"><title>GeoSketch-CoT：可执行几何草稿 · Allenge</title><meta property="og:type" content="website"><meta property="og:title" content="GeoSketch-CoT：可执行几何草稿 · Allenge"><meta property="og:description" content="我们把几何推理里的“脑内辅助线”变成可以执行、校验、回放和比较的中间状态，并用严格配对实验区分视觉草图与推理协议各自带来的增益。"><meta property="og:url" content="https://www.allenge.me/projects/geosketch-cot/"><meta property="og:site_name" content="Allenge"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://www.allenge.me/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Allenge · 研究札记与日常"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="GeoSketch-CoT：可执行几何草稿 · Allenge"><meta name="twitter:description" content="我们把几何推理里的“脑内辅助线”变成可以执行、校验、回放和比较的中间状态，并用严格配对实验区分视觉草图与推理协议各自带来的增益。"><meta name="twitter:image" content="https://www.allenge.me/og.png"><meta name="twitter:image:alt" content="Allenge · 研究札记与日常"><noscript><style>
+        [data-theme-toggle], [data-search-status], [data-notes-nav-open], .notes-font-controls { display: none !important; }
+      </style></noscript><script>
+      (() => {
+        const root = document.documentElement;
+        let theme = 'light';
+        try {
+          const saved = localStorage.getItem('allenge-theme');
+          theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#10141c' : '#f9fafb';
+      })();
+    </script><script>
+      (() => {
+        // Deep links open at a passage. Reserve shared cover transitions for
+        // page-to-page navigation so a slow response never animates the wrong section.
+        addEventListener('pageswap', ({ activation, viewTransition }) => {
+          if (viewTransition && activation?.entry?.url?.includes('#')) {
+            viewTransition.skipTransition();
+          }
+        });
+        if (!location.hash) return;
+        const root = document.documentElement;
+        // Leave reloads and history traversal to native scroll restoration.
+        if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+          root.style.scrollBehavior = 'auto';
+          addEventListener('pageshow', () => requestAnimationFrame(() => {
+            root.style.removeProperty('scroll-behavior');
+          }), { once: true });
+          return;
+        }
+        let id;
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+        const expect = document.createElement('link');
+        expect.rel = 'expect';
+        expect.href = location.hash;
+        expect.setAttribute('blocking', 'render');
+        document.head.append(expect);
+        root.style.scrollBehavior = 'auto';
+        root.style.overflowAnchor = 'none';
+        const landing = new AbortController();
+        const { signal } = landing;
+        const align = () => {
+          if (!signal.aborted) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        };
+        // Line breaks can change while the HTML is still streaming, before
+        // deferred scripts have run. Adjust during layout, before painting.
+        const layout = new ResizeObserver(align);
+        layout.observe(root);
+        const release = (event) => {
+          landing.abort();
+          layout.disconnect();
+          root.style.removeProperty('overflow-anchor');
+          const restore = () => root.style.removeProperty('scroll-behavior');
+          // An early gesture can finish before the browser resolves :target.
+          // Cancel that one pending native scroll at the reader's position.
+          if (!event || event.type === 'hashchange' || event.type === 'pagehide' ||
+              document.readyState === 'complete' || document.querySelector(':target')) return restore();
+          const hash = location.hash;
+          document.addEventListener('DOMContentLoaded', () => {
+            const top = scrollY;
+            requestAnimationFrame(() => {
+              if (location.hash === hash) scrollTo({ top, behavior: 'instant' });
+              restore();
+            });
+          }, { once: true });
+        };
+        // Once the reader interacts, late font loads must never move them back.
+        for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
+          addEventListener(event, release, { signal, passive: true, capture: true });
+        }
+        // The first paint can precede deferred modules and DOMContentLoaded.
+        addEventListener('pagereveal', align, { signal, once: true });
+        document.addEventListener('readystatechange', () => {
+          if (document.getElementById(id)) align();
+          else release();
+        }, { signal, once: true });
+        addEventListener('load', async () => {
+          await document.fonts.ready;
+          requestAnimationFrame(() => {
+            if (signal.aborted) return;
+            align();
+            release();
+          });
+        }, { signal, once: true });
+      })();
+    </script><script>(function(){const measurementId = "G-Q64PQRHYP9";
+const productionOrigin = "https://www.allenge.me";
+
+        if (location.origin === productionOrigin) {
+          const script = document.createElement('script');
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+          script.async = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          gtag('js', new Date());
+          gtag('config', measurementId, { anonymize_ip: true });
+          document.head.append(script);
+        }
+      })();</script><link rel="stylesheet" href="/_assets/BaseLayout.DWUxk1Ru.css"><link rel="stylesheet" href="/_assets/ProjectDetail.CSFNzCFG.css"><style>.prose{--reading-measure:68ch;--code-bg:#f0f3f8;--code-ink:#263247;max-width:var(--reading-measure);color:var(--ink-soft);overflow-wrap:anywhere;margin:clamp(30px,5vw,54px) auto 0;font-size:clamp(1.02rem,1.14vw,1.12rem);line-height:1.92}:root[data-theme=dark] .prose{--code-bg:#171e2a;--code-ink:#e0e6f0}.prose>:first-child{margin-top:0}.prose>:last-child{margin-bottom:0}.prose p{margin:0 0 1.48em}.prose :is(h2,h3,h4){color:var(--ink);text-wrap:pretty;line-height:1.38}.prose h2{border-top:1px solid var(--line);font:480 clamp(1.72rem, 3vw, 2.25rem)/1.3 var(--serif);letter-spacing:-.025em;margin:2.35em 0 .78em;padding-top:.62em}:lang(zh-CN) .prose h2{letter-spacing:-.02em;font-weight:600}.prose h3{margin:1.8em 0 .55em;font-size:1.3em;font-weight:570}.prose h4{margin:1.55em 0 .5em;font-size:1.1em;font-weight:600}.prose :is(ul,ol){margin:0 0 1.55em;padding-left:1.4em}.prose li{margin:.3em 0;padding-left:.18em}.prose li::marker{color:var(--blue)}.prose li>:is(ul,ol){margin-block:.45em}.prose a{color:var(--blue-strong);text-decoration-color:color-mix(in srgb, var(--blue) 48%, transparent)}.prose a:hover{color:var(--blue);text-decoration-color:currentColor}.prose strong{color:var(--ink);font-weight:650}.prose blockquote{border-left:2px solid var(--blue);color:var(--muted);margin:1.9em 0;padding:.15em 0 .15em 1.15em}.prose blockquote>:last-child{margin-bottom:0}.prose hr{background:var(--line);border:0;height:1px;margin:2.7em 0}.prose :not(pre)>code{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:.83em/1.5 var(--mono);overflow-wrap:anywhere;border-radius:3px;padding:.12em .36em}.prose pre{border:1px solid var(--line);max-width:100%;font:.84rem/1.72 var(--mono);tab-size:2;-webkit-overflow-scrolling:touch;border-radius:5px;margin:1.65em 0 1.9em;padding:clamp(15px,2.2vw,22px);overflow:auto;background:var(--code-bg)!important;color:var(--code-ink)!important}.prose pre code{min-width:max-content;color:inherit;font:inherit;display:block}:root[data-theme=dark] .prose pre code span{color:var(--shiki-dark,inherit)!important}.prose pre[data-language=mermaid]{white-space:pre}.prose table{border-collapse:collapse;border-spacing:0;-webkit-overflow-scrolling:touch;width:max-content;max-width:100%;margin:1.7em 0 2em;font-size:.91em;line-height:1.65;display:block;overflow-x:auto}.prose :is(th,td){border:1px solid var(--line);text-align:left;vertical-align:top;min-width:7em;padding:.68em .85em}.prose th{background:var(--surface);color:var(--ink);font-weight:590}.prose tr:nth-child(2n) td{background:color-mix(in srgb, var(--surface) 52%, transparent)}.prose figure{margin:1.85em 0 2em}.prose img{border:1px solid var(--line);border-radius:3px;width:100%;height:auto}.prose figcaption{color:var(--muted);text-align:center;margin-top:.68em;font-size:.82em;line-height:1.55}.prose :is(.callout,.project-callout){border:1px solid var(--line);border-left:2px solid var(--blue);background:var(--surface);color:var(--ink-soft);margin:1.8em 0 2em;padding:1em 1.2em .05em;font-size:.94em}.prose :is(.callout,.project-callout)>:last-child{margin-bottom:1em}.prose :is(.callout,.project-callout) strong{margin-bottom:.3em;display:block}.prose .katex-display{text-align:left;-webkit-overflow-scrolling:touch;max-width:100%;margin:1.8em 0;padding:.35em 0 .55em;overflow:auto hidden}.prose .mermaid{border:1px solid var(--line);background:var(--surface-raised);text-align:center;max-width:100%;margin:1.8em 0;padding:1em;overflow-x:auto}.prose .mermaid svg{max-width:100%;height:auto}@media (width<=600px){.prose{font-size:1rem;line-height:1.85}.prose h2{margin-top:2em}.prose :is(th,td){min-width:6em;padding:.56em .65em}}
+.drawing[data-astro-cid-gxoqqabs]{aspect-ratio:4/3;width:100%;color:var(--blue);pointer-events:none;--draw:1;position:relative}.drawing-cover[data-astro-cid-gxoqqabs]{aspect-ratio:auto;opacity:.64;height:100%;position:absolute;inset:0}.drawing[data-astro-cid-gxoqqabs]>[data-astro-cid-gxoqqabs]:is(img,svg){width:100%;max-width:none;height:100%;position:absolute;inset:0}.drawing[data-astro-cid-gxoqqabs] svg[data-astro-cid-gxoqqabs]{overflow:visible}[data-enhanced] .drawing[data-astro-cid-gxoqqabs]{position:absolute;inset:0}[data-theme=dark] .still[data-astro-cid-gxoqqabs]{filter:invert()hue-rotate(180deg)}[data-rendered] .still[data-astro-cid-gxoqqabs],[data-enhanced] .drawing-cover[data-astro-cid-gxoqqabs]{display:none}.registration[data-astro-cid-gxoqqabs]{stroke:var(--line-strong);stroke-width:1.2px}.draw-line[data-astro-cid-gxoqqabs]{stroke-dasharray:1;stroke-dashoffset:calc(1 - var(--draw));stroke-width:1.45px}.secondary[data-astro-cid-gxoqqabs]{stroke:var(--line-strong);stroke-width:1.25px}.dot[data-astro-cid-gxoqqabs]{fill:currentColor;stroke:var(--page)}.rim[data-astro-cid-gxoqqabs]{stroke-width:1.25px;stroke:color-mix(in srgb, currentColor 70%, transparent)}.fill[data-astro-cid-gxoqqabs]{fill:var(--blue)}.core[data-astro-cid-gxoqqabs]{fill:var(--page);stroke:none}.wash[data-astro-cid-gxoqqabs]{fill:var(--blue-soft);stroke:none}text[data-astro-cid-gxoqqabs]{font:500 22px var(--mono);stroke:var(--page);fill:var(--ink-soft);stroke-width:6px;paint-order:stroke;stroke-linejoin:round}.italic[data-astro-cid-gxoqqabs]{font:italic 470 31px var(--serif);letter-spacing:-.015em}.small[data-astro-cid-gxoqqabs]{font-size:19px}.note[data-astro-cid-gxoqqabs]{stroke:var(--blue-soft);fill:var(--blue)}@media (width<=760px){text[data-astro-cid-gxoqqabs]{font-size:27px}.note[data-astro-cid-gxoqqabs]{font-size:21px}.italic[data-astro-cid-gxoqqabs]{font-size:34px}}
+@layer astro.images{:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}}
+</style><link rel="stylesheet" href="/_assets/InkStory.DKcBR9TU.css"></head><body><a class="skip-link" href="#main-content">跳到主要内容</a><header class="site-header"><div class="shell header-inner"><a class="wordmark" href="/" aria-label="Allenge 首页"><svg class="brand-symbol" width="36" height="36" viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><ellipse rx="8" ry="17" transform="rotate(20)"></ellipse><ellipse rx="8" ry="17" transform="rotate(80)"></ellipse><ellipse rx="8" ry="17" transform="rotate(140)"></ellipse></svg><span>Allenge</span></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a href="/projects/" aria-current="page">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/">关于</a></nav><div class="header-actions"><a class="search-link" href="/search/" aria-label="搜索"><svg aria-hidden="true" class="icon icon-search" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg></a><button class="theme-toggle" type="button" data-theme-toggle data-label-dark="切换到深色模式" data-label-light="切换到浅色模式" aria-label="切换到深色模式" aria-pressed="false"><svg aria-hidden="true" class="icon icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 14A9 9 0 0 1 10 3.4 9 9 0 1 0 20.6 14Z"></path></svg><svg aria-hidden="true" class="icon icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M16.3 12a4.3 4.3 0 1 1-8.6 0 4.3 4.3 0 1 1 8.6 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"></path></svg></button><a class="language-link" href="/en/projects/geosketch-cot/" aria-label="Switch to English">EN</a><details class="mobile-menu"><summary aria-label="导航菜单"><span></span><span></span></summary><nav aria-label="移动端导航"><a href="/">首页</a><a href="/projects/" aria-current="page">项目</a><a href="/blog/">写作</a><a href="/notes/">笔记</a><a href="/about/">关于</a></nav></details></div></div></header><main id="main-content" data-pagefind-body="true" data-pagefind-filter="lang:zh"><span hidden data-pagefind-filter="kind:project"></span><article class="project-detail shell" data-astro-cid-bmrowvrh><header class="detail-header" data-astro-cid-bmrowvrh><a class="back-link" href="/projects/#archive" data-astro-cid-bmrowvrh><svg aria-hidden="true" class="icon icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"></path></svg> 返回项目</a><p class="section-kicker" data-astro-cid-bmrowvrh>2026 · 研究设计、几何系统与实验实现</p><h1 data-astro-cid-bmrowvrh>GeoSketch-CoT：可执行几何草稿</h1><p class="detail-lede" data-astro-cid-bmrowvrh>我们把几何推理里的“脑内辅助线”变成可以执行、校验、回放和比较的中间状态，并用严格配对实验区分视觉草图与推理协议各自带来的增益。</p><dl class="project-detail-metrics" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>149 passed</dt><dd data-astro-cid-bmrowvrh>核心与 Web 测试</dd></div><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>85 / 92</dt><dd data-astro-cid-bmrowvrh>Flash 确认集正确</dd></div><div data-astro-cid-bmrowvrh><dt data-astro-cid-bmrowvrh>+2.000</dt><dd data-astro-cid-bmrowvrh>两阶段平均效用增益</dd></div></dl></header><section class="experiment" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><p class="section-kicker" data-astro-cid-bmrowvrh>多模态推理</p><h2 data-astro-cid-bmrowvrh>多画一条辅助线，AI 就能解对题吗？</h2><p data-astro-cid-bmrowvrh>我们把几何作图拆成一系列可以验证的动作。在这道梯形题里，先在射线上截取一段与 CD 等长的线段，再检查辅助线的位置是否满足题设。</p></div><figure data-geometry data-steps="[&quot;在梯形 ABCD 中，AD 平行于 BC，E 是 AD 的中点。&quot;,&quot;连接 BE 和 EC。&quot;,&quot;从 B 经过 F 作射线，标出它与 EC 的交点 G。&quot;,&quot;以 B 为圆心、CD 为半径画弧，与射线 BG 相交于 H。&quot;,&quot;连接 DH。此时 H 在射线 BG 上，且 BH 与 CD 等长。&quot;]" aria-label="沿射线复制线段长度" data-astro-cid-wzzcgiup><svg class="construction" viewBox="0 0 880 510" role="img" aria-labelledby="geometry-title" data-astro-cid-wzzcgiup><title id="geometry-title">连接 DH。此时 H 在射线 BG 上，且 BH 与 CD 等长。</title><path d="M260 80H620L800 440H80Z" data-astro-cid-wzzcgiup></path><g data-astro-cid-wzzcgiup><circle cx="260" cy="80" r="6" data-astro-cid-wzzcgiup></circle><text x="237" y="59" data-astro-cid-wzzcgiup>A</text></g><g data-astro-cid-wzzcgiup><circle cx="80" cy="440" r="6" data-astro-cid-wzzcgiup></circle><text x="57" y="479" data-astro-cid-wzzcgiup>B</text></g><g data-astro-cid-wzzcgiup><circle cx="800" cy="440" r="6" data-astro-cid-wzzcgiup></circle><text x="813" y="479" data-astro-cid-wzzcgiup>C</text></g><g data-astro-cid-wzzcgiup><circle cx="620" cy="80" r="6" data-astro-cid-wzzcgiup></circle><text x="626" y="59" data-astro-cid-wzzcgiup>D</text></g><g data-astro-cid-wzzcgiup><circle cx="440" cy="80" r="6" data-astro-cid-wzzcgiup></circle><text x="431" y="59" data-astro-cid-wzzcgiup>E</text></g><g data-phase="1" data-astro-cid-wzzcgiup><path class="guide" d="M80 440L440 80 800 440" data-astro-cid-wzzcgiup></path><path d="M343 69l9 22M526 69l9 22" data-astro-cid-wzzcgiup></path></g><g data-phase="2" class="active" data-astro-cid-wzzcgiup><path d="M80 440L740 110m-25-1 25 1-15 20" pathLength="1" data-astro-cid-wzzcgiup></path><circle cx="560" cy="200" r="6" data-astro-cid-wzzcgiup></circle><text x="555" y="248" data-astro-cid-wzzcgiup>G</text><circle cx="656" cy="152" r="6" data-astro-cid-wzzcgiup></circle><text x="665" y="130" data-astro-cid-wzzcgiup>F</text></g><g data-phase="3" class="active" data-astro-cid-wzzcgiup><path class="guide" d="M260 80A402.49223594996215 402.49223594996215 0 0 1 480 395.2786404500042" data-astro-cid-wzzcgiup></path><path d="M620 80L800 440M80 440L440 260" pathLength="1" data-astro-cid-wzzcgiup></path><path d="M252 339l12 24m-2-29 12 24M724 295l-24 12m29-2-24 12" data-astro-cid-wzzcgiup></path><circle cx="440" cy="260" r="8" data-astro-cid-wzzcgiup></circle><text x="400" y="239" data-astro-cid-wzzcgiup>H</text></g><g data-phase="4" class="active" data-astro-cid-wzzcgiup><path d="M620 80L440 260" pathLength="1" data-astro-cid-wzzcgiup></path><text x="480" y="392" class="check" data-astro-cid-wzzcgiup>BH = CD</text></g></svg><div class="replay" hidden data-astro-cid-wzzcgiup><button type="button" aria-label="上一步" data-astro-cid-wzzcgiup><svg aria-hidden="true" class="icon icon-previous" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5-7 7 7 7"></path></svg></button><input type="range" min="0" max="4" value="4" aria-label="作图步骤" aria-valuetext="连接 DH。此时 H 在射线 BG 上，且 BH 与 CD 等长。" data-astro-cid-wzzcgiup><button type="button" aria-label="下一步" disabled data-astro-cid-wzzcgiup><svg aria-hidden="true" class="icon icon-next" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5 7 7-7 7"></path></svg></button><span class="number" data-astro-cid-wzzcgiup>05 / 05</span></div><figcaption data-astro-cid-wzzcgiup>连接 DH。此时 H 在射线 BG 上，且 BH 与 CD 等长。</figcaption></figure><script type="module" src="/_assets/GeoSketch.astro_astro_type_script_index_0_lang.i9r4oCvt.js"></script></section><figure class="project-detail-visual" data-image-shell data-astro-cid-bmrowvrh><img src="/project-media/geosketch/construction-examples.png" alt="GeoSketch 中通过几何约束验证的辅助构造" data-theme-image="all" data-fallback-image data-astro-cid-bmrowvrh></figure><div class="project-detail-grid" data-astro-cid-bmrowvrh><div class="project-report prose" data-astro-cid-bmrowvrh><h2 id="问题不是能不能画线而是这条线是否提供新证据">问题不是“能不能画线”，而是“这条线是否提供新证据”</h2>
+<p>我们开始 GeoSketch-CoT 时，并不满足于让模型在图片上多画几条线。真正困难的问题有两个：模型提出的构造是否在几何上成立，以及新生成的视觉状态是否真的为解题提供了额外证据。</p>
+<p>因此，我们把辅助作图从一张不可追踪的中间图片，拆成图结构、动作程序、事务执行、约束验证和渲染结果。每一步都有输入、输出与失败原因；只有动作完整执行且关系验证通过，新的 SVG/PNG 才会进入下一轮模型推理。</p>
+<figure>
+  <img src="/project-media/geosketch/trapezoid-scratchpad.png" alt="在梯形题上复现的事务式 GeoSketch 作图" loading="lazy">
+  <figcaption>本次独立复现的梯形案例：高亮 BG、沿射线复制 CD 的长度得到 H、连接 DH，并在渲染前确认 H 位于射线 BG 且 BH = CD。</figcaption>
+</figure>
+<h2 id="从-geometry-graph-到可执行作图-dsl">从 Geometry Graph 到可执行作图 DSL</h2>
+<p>Graph Schema v2 用无歧义的数组端点表达点、线段、直线、射线、目标、来源与置信度。验证器当前覆盖平行、垂直、等长、中点、交点、垂足、共线和点在线/线段/射线等关系；距离容差会随图尺度变化，角度则使用归一化残差。</p>
+<p>围绕这套图结构，我们实现了 12 类受约束动作，包括绘制线/线段/射线、高亮与关系标记，以及中点、交点、垂足、平行线、垂线和“沿射线复制长度”等构造。动作 ID 必须唯一，未知字段会被直接拒绝。整个动作列表先在克隆图上执行，任一步失败都会回滚，避免半成品污染原图。</p>
+<p>渲染层共享同一份 Scene IR，可以输出 SVG、PNG、原图 overlay 和并排对照；每条构造保留 provenance，便于在工作台中回放“谁提出、如何执行、为什么通过或失败”。</p>
+<h2 id="从研究脚本收敛为本地工作台">从研究脚本收敛为本地工作台</h2>
+<p>我们把实验管线做成 FastAPI + Next.js 三栏工作台。左侧管理会话、Geometry3K、GeoLaux 与用户导入数据；中间组织题目、模型、工作流、上传文件和 SSE 运行进度；右侧集中显示 Graph、动作 JSON、SVG/PNG 产物与事件时间线。</p>
+<p>当前工作流以 YAML 版本化，包含 direct VLM、verified scratchpad、two-pass visual 和 direct-vs-scratchpad 四条路径。API Key 只需保存在后端进程内存，SQLite 使用 WAL；但系统没有账号层，因此定位始终是可信本机研究工具，而不是可直接暴露到公网的服务。</p>
+<p>独立复现中，Python 测试得到 <strong>149 passed</strong>；TypeScript、ESLint 与 Next.js 生产构建全部通过；FastAPI 健康检查、四个工作流、Geometry3K/GeoLaux 数据 API 和前端 HTTP 响应均完成核验。</p>
+<h2 id="geometry3k视觉草稿的第一轮负结果">Geometry3K：视觉草稿的第一轮负结果</h2>
+<p>Geometry3K test 共 601 题。我们在模型调用前冻结 eligibility，当前解析器与 DSL 能执行其中 238 题（39.6%），其余 363 题明确保留为 unsupported。配对实验比较原图、基础重绘、验证草图以及验证草图 + Graph JSON；效用将正确答案计为 +3，明确弃答计为 +1，错误、无效或运行失败计为 -1，并使用 10,000 次 paired bootstrap。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模型</th><th>条件</th><th align="right">总效用</th><th align="right">Accuracy</th><th align="right">Invalid</th></tr></thead><tbody><tr><td>Qwen3-VL-Plus</td><td>原图</td><td align="right">238</td><td align="right">0.500</td><td align="right">0.004</td></tr><tr><td>Qwen3-VL-Plus</td><td>验证草图</td><td align="right">144</td><td align="right">0.399</td><td align="right">0.008</td></tr><tr><td>Qwen3-VL-Flash</td><td>原图</td><td align="right">166</td><td align="right">0.424</td><td align="right">0.097</td></tr><tr><td>Qwen3-VL-Flash</td><td>验证草图</td><td align="right">174</td><td align="right">0.433</td><td align="right">0.013</td></tr></tbody></table>
+<p>Plus 的草图臂相对原图平均效用 <strong>-0.395</strong>，95% CI 为 <strong>[-0.588, -0.202]</strong>；Flash 虽多出 8 个总效用点，但平均增益仅 <strong>+0.034</strong>，95% CI <strong>[-0.185, +0.252]</strong>，区间跨过 0。附加 Graph JSON 同样没有改善结果。</p>
+<div class="project-callout"><strong>阶段结论</strong>早期实验没有证明“辅助图本身有效”。在 Plus 上它甚至显著有害；在 Flash 上只能观察到不确定的小幅变化。</div>
+<figure>
+  <img src="/project-media/geosketch/correction-case.png" alt="匹配文字、验证构造与反事实构造的因果对照" loading="lazy">
+  <figcaption>我们让匹配文字对照、验证自动构造与端点置换的反事实构造使用相同推理预算，从而区分“正确视觉证据”与“图片只是发生了变化”。</figcaption>
+</figure>
+<h2 id="两阶段协议通过确认但不能归功于草图">两阶段协议通过确认，但不能归功于草图</h2>
+<p>我们把 238 个 eligible 样本固定拆为 146 个 dev 与 92 个一次性 confirm，并预先规定接受条件：平均效用增益至少 +0.15、95% CI 下界大于 0、Invalid 不超过 2%。选中的 <code>flash-two-pass-original-v1</code> 先进行长文本视觉分析，再用第二次调用把分析压缩成严格的 <code>AnswerDecision</code> JSON；金标准答案从不进入模型请求。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>模型 / split</th><th align="right">原始单阶段</th><th align="right">两阶段协议</th><th align="right">正确数变化</th><th align="right">平均增益（95% CI）</th></tr></thead><tbody><tr><td>Flash / dev</td><td align="right">102 / 438</td><td align="right">390 / 438</td><td align="right">62 → 134 / 146</td><td align="right">+1.973 [1.616, 2.329]</td></tr><tr><td>Flash / confirm</td><td align="right">64 / 276</td><td align="right">248 / 276</td><td align="right">39 → 85 / 92</td><td align="right"><strong>+2.000 [1.565, 2.435]</strong></td></tr><tr><td>Plus / confirm</td><td align="right">80 / 276</td><td align="right">232 / 276</td><td align="right">43 → 81 / 92</td><td align="right">+1.652 [1.174, 2.130]</td></tr></tbody></table>
+<p>12 题 pilot 中，原图与原图+草图在单阶段都得到 8/36；进入两阶段后两者都变成 32/36。换句话说，确认集提升来自“长分析 + 严格决策格式”，不是视觉草图的胜利。它也有成本：Flash confirm 中位延迟 15.34 秒、P95 51.66 秒；Plus 分别为 21.72 秒和 111.49 秒。</p>
+<h2 id="geolaux正确辅助图有信号自动构造仍未过线">GeoLaux：正确辅助图有信号，自动构造仍未过线</h2>
+<p>在 18 组公开原图/官方辅助图中，同一辅助文字配官方视觉更新相对匹配文字对照平均增加 +0.222 效用，但 bootstrap 下界为 0，只能作为诊断证据。自动 top-1 构造与等预算文字对照最终同为 38/54；反事实视觉为 34/54。验证视觉比无关视觉更安全，却尚未证明超过匹配文字。</p>
+<figure>
+  <img src="/project-media/geosketch/geolaux-construction-contact-sheet.png" alt="GeoLaux 自动构造人工复核面板" loading="lazy">
+  <figcaption>GeoLaux 构造复核面板同时保留题目 ID、动作类型、执行结果与辅助线位置。大量失败集中在圆心、半径、弦、切线和圆周角语义，而不是 SVG 渲染。</figcaption>
+</figure>
+<h2 id="下一阶段">下一阶段</h2>
+<p>当前最可靠的成果不是一个“已经提升准确率”的口号，而是一套能识别错误归因的实验基础设施。下一步我们会扩充圆相关实体与带语义前置条件的动作，提高从原图生成 Graph v2 的感知质量，并在新的冻结开发集上同时报告效用、污染率、Invalid、调用成本和延迟。已经消费的 92 题 confirm 不会继续用于调参。</p></div><aside class="project-aside" data-astro-cid-bmrowvrh><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>当前状态</h2><p data-astro-cid-bmrowvrh>持续研究 · 已完成核心复现</p></div><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>我的角色</h2><p data-astro-cid-bmrowvrh>研究设计、几何系统与实验实现</p></div><div data-astro-cid-bmrowvrh><h2 data-astro-cid-bmrowvrh>Tech Stack</h2><ul data-astro-cid-bmrowvrh><li data-astro-cid-bmrowvrh>Python</li><li data-astro-cid-bmrowvrh>FastAPI</li><li data-astro-cid-bmrowvrh>Next.js</li><li data-astro-cid-bmrowvrh>React</li><li data-astro-cid-bmrowvrh>SVG</li><li data-astro-cid-bmrowvrh>SQLite</li><li data-astro-cid-bmrowvrh>pytest</li><li data-astro-cid-bmrowvrh>Multimodal LLM</li></ul></div></aside></div></article></main><dialog data-viewer data-pagefind-ignore aria-label="图片浏览" data-open-label="放大查看" data-astro-cid-xjzw3fs2><form method="dialog" data-astro-cid-xjzw3fs2><button aria-label="关闭图片" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-close" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button></form><div class="viewer-image" data-astro-cid-xjzw3fs2></div><div class="viewer-caption" data-astro-cid-xjzw3fs2><button type="button" data-prev aria-label="上一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-left" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"></path></svg></button><span aria-live="polite" data-astro-cid-xjzw3fs2></span><button type="button" data-next aria-label="下一张图" data-astro-cid-xjzw3fs2><svg aria-hidden="true" class="icon icon-right" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></button></div></dialog><script type="module">var e=document.querySelector(`[data-viewer]`);if(e&&typeof e.showModal==`function`){let t=e.querySelector(`.viewer-image`),n=e.querySelector(`.viewer-caption span`),r=e.querySelector(`[data-prev]`),i=e.querySelector(`[data-next]`),a=Array.from(document.querySelectorAll(`main img[data-zoom], .blog-post .prose img, .post-cover img, .project-report figure img, .project-detail-visual img`)).filter(e=>!e.closest(`a, button`)),o=[],s=0,c=e=>{s=(e+o.length)%o.length;let a=o[s],c=a.cloneNode(!1);c.removeAttribute(`style`),c.removeAttribute(`data-theme-image`),c.loading=`eager`,c.sizes=`96vw`,t.replaceChildren(c),n.textContent=a.alt,r.hidden=i.hidden=o.length<2};a.forEach(t=>{let n=t.closest(`picture`)??t,r=document.createElement(`button`);r.type=`button`,r.className=`zoom-open`,r.setAttribute(`aria-haspopup`,`dialog`),r.setAttribute(`aria-label`,e.dataset.openLabel+` · `+t.alt),t.dataset.themeImage&&(r.dataset.themeImage=t.dataset.themeImage),n.replaceWith(r),r.append(n),r.addEventListener(`click`,()=>{o=a.filter(e=>e.getClientRects().length&&!e.closest(`.is-image-error`)),o.includes(t)&&(c(o.indexOf(t)),e.showModal())})}),r.addEventListener(`click`,()=>c(s-1)),i.addEventListener(`click`,()=>c(s+1)),e.addEventListener(`keydown`,e=>{e.key===`ArrowRight`&&c(s+1),e.key===`ArrowLeft`&&c(s-1)}),e.addEventListener(`click`,n=>{(n.target===e||n.target===t)&&e.close()}),e.addEventListener(`close`,()=>t.replaceChildren())}</script><footer class="site-footer" data-pagefind-ignore><div class="shell footer-inner"><div><p class="footer-name">Allenge</p><p>广州 · 中山大学</p></div><div class="footer-links"><a href="https://github.com/allenge007">GitHub</a><a href="mailto:chenzhy337@mail2.sysu.edu.cn">邮件</a><a href="/rss.xml">RSS</a><a href="#main-content">回到页首 ↑</a></div><p class="footer-meta">© 2026 Allenge</p></div></footer><dialog id="journal-search" class="find" data-locale="zh" data-initial="[{&quot;title&quot;:&quot;Protein Studio&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/protein-studio/&quot;},{&quot;title&quot;:&quot;AI Infra&quot;,&quot;kind&quot;:&quot;project&quot;,&quot;url&quot;:&quot;/projects/ai-infra/&quot;},{&quot;title&quot;:&quot;期末周生存报告&quot;,&quot;kind&quot;:&quot;post&quot;,&quot;url&quot;:&quot;/blog/2026/01/15/2026.1.15/&quot;},{&quot;title&quot;:&quot;快速傅立叶变换&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/FFT/&quot;},{&quot;title&quot;:&quot;信号与系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/signals_and_systems/&quot;},{&quot;title&quot;:&quot;最优化理论&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/math/optimization_theory/&quot;},{&quot;title&quot;:&quot;操作系统&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/os/&quot;},{&quot;title&quot;:&quot;人工智能&quot;,&quot;kind&quot;:&quot;note&quot;,&quot;url&quot;:&quot;/notes/cs/ai/&quot;}]" data-pagefind-ignore aria-label="站内搜索" data-astro-cid-e66w4awt><div class="find-paper" data-astro-cid-e66w4awt><div class="find-bar" data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-search" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 10.4a7 7 0 1 0-14 0 7 7 0 1 0 14 0Zm-2 5L21 21"></path></svg><input type="search" role="combobox" aria-autocomplete="list" aria-controls="find-options" aria-expanded="true" placeholder="搜索项目、文章与笔记" aria-label="搜索项目、文章与笔记" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" data-astro-cid-e66w4awt><button type="button" class="find-clear" aria-label="清空搜索" hidden data-astro-cid-e66w4awt><svg aria-hidden="true" class="icon icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14M19 5 5 19"></path></svg></button><button type="button" class="find-dismiss" aria-label="关闭搜索" data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>Esc</kbd><span data-astro-cid-e66w4awt>取消</span></button></div><div class="find-filters" data-astro-cid-e66w4awt><div role="group" aria-label="搜索范围" data-astro-cid-e66w4awt><button type="button" data-scope="all" aria-pressed="true" data-astro-cid-e66w4awt>全部</button><button type="button" data-scope="project" aria-pressed="false" data-astro-cid-e66w4awt>项目</button><button type="button" data-scope="post" aria-pressed="false" data-astro-cid-e66w4awt>写作</button><button type="button" data-scope="note" aria-pressed="false" data-astro-cid-e66w4awt>笔记</button></div><span class="find-status" role="status" aria-live="polite" data-astro-cid-e66w4awt></span></div><div class="find-scroll" data-astro-cid-e66w4awt><div id="find-options" role="listbox" aria-label="搜索结果" data-astro-cid-e66w4awt></div><p class="find-message" hidden data-astro-cid-e66w4awt></p><button type="button" class="find-more" hidden data-astro-cid-e66w4awt>显示更多结果</button></div><div class="find-help" aria-hidden="true" data-astro-cid-e66w4awt><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↑</kbd><kbd data-astro-cid-e66w4awt>↓</kbd> 选择</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>↵</kbd> 打开</span><span data-astro-cid-e66w4awt><kbd data-astro-cid-e66w4awt>/</kbd> 快速搜索</span></div></div><template data-astro-cid-e66w4awt><a class="find-result" role="option" tabindex="-1" data-astro-cid-e66w4awt><span class="find-kind" data-astro-cid-e66w4awt></span><span class="find-text" data-astro-cid-e66w4awt><span class="find-title" data-astro-cid-e66w4awt></span><span class="find-excerpt" hidden data-astro-cid-e66w4awt></span></span><svg aria-hidden="true" class="icon icon-right" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></a></template></dialog><script type="module" src="/_assets/SearchDialog.astro_astro_type_script_index_0_lang.BkKxusAe.js"></script><script type="module">var e=document.documentElement,t=document.querySelector(`[data-theme-toggle]`),n=()=>{if(!t)return;let n=e.dataset.theme===`dark`;t.setAttribute(`aria-pressed`,String(n)),t.setAttribute(`aria-label`,n?t.dataset.labelLight:t.dataset.labelDark);let r=document.querySelector(`meta[name="theme-color"]`);r&&(r.content=n?`#10141c`:`#f9fafb`)};t?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t,e.style.colorScheme=t;try{localStorage.setItem(`allenge-theme`,t)}catch{}n(),dispatchEvent(new CustomEvent(`allenge:themechange`,{detail:{theme:t}}))}),n();var r=document.querySelector(`.mobile-menu`);document.addEventListener(`click`,e=>{r?.open&&!r.contains(e.target)&&(r.open=!1)}),document.addEventListener(`keydown`,e=>{e.key===`Escape`&&r?.open&&(r.open=!1,r.querySelector(`summary`)?.focus())}),document.querySelectorAll(`[data-fallback-image]`).forEach(e=>{let t=()=>e.closest(`[data-image-shell]`)?.classList.add(`is-image-error`);e.addEventListener(`error`,t),e.complete&&e.naturalWidth===0&&t()});</script></body></html>

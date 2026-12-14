@@ -1,0 +1,1 @@
+import{n as e}from"./scroll-example.CUaSaJIw.js";document.querySelectorAll(`[data-dispatch]`).forEach(e);
