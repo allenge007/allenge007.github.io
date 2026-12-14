@@ -8,6 +8,7 @@ import { siteConfig, type Locale } from '../../site.config';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ImageViewer from '../components/ImageViewer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
 
 interface Props {
   locale?: Locale;
@@ -41,6 +42,8 @@ const socialImage = new URL(shareImage ?? '/og.png', siteConfig.url);
 const socialLabel = shareImage ? fullTitle : siteConfig.title[locale];
 const measurementId = siteConfig.analytics.googleMeasurementId;
 const productionOrigin = siteConfig.url;
+const searchKind = /^\/(en\/)?projects\/[^/]+\/$/.test(canonicalPath)
+  ? 'project' : article && canonicalPath.startsWith('/blog/') ? 'post' : undefined;
 ---
 
 <!doctype html>
@@ -116,10 +119,12 @@ const productionOrigin = siteConfig.url;
     <a class="skip-link" href="#main-content">{locale === 'zh' ? '跳到主要内容' : 'Skip to content'}</a>
     <Header locale={locale} />
     <main id="main-content" data-pagefind-body={pagefind ? true : undefined} data-pagefind-filter={pagefind ? `lang:${locale}` : undefined}>
+      {pagefind && searchKind && <span hidden data-pagefind-filter={'kind:' + searchKind}></span>}
       <slot />
     </main>
     {(article || /^\/(en\/)?(projects\/.+)?$/.test(canonicalPath)) && <ImageViewer locale={locale} />}
     <Footer locale={locale} />
+    <SearchDialog locale={locale} />
     <script>
       const root = document.documentElement;
       const themeButton = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');

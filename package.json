@@ -18,7 +18,8 @@
     "test:content": "node scripts/check-content-contracts.mjs",
     "test:legacy": "node --experimental-strip-types scripts/check-legacy.mjs",
     "test:journal": "node --experimental-strip-types scripts/check-journal.mjs",
-    "verify": "npm run check && npm run build && npm run test:links && npm run test:notes && npm run test:content && npm run test:legacy && npm run test:journal"
+    "test:search": "node --experimental-strip-types scripts/check-search.mjs",
+    "verify": "npm run check && npm run build && npm run test:links && npm run test:notes && npm run test:content && npm run test:legacy && npm run test:journal && npm run test:search"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.2.1",
