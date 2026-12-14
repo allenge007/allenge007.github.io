@@ -17,6 +17,8 @@ await copyFile(sourceCname, outputCname);
 const attachments = [
   ['src/content/notes/cs/ai/code_minmaxtree.py', 'dist/notes/cs/ai/code_minmaxtree.py'],
   ['src/content/notes/math/optimization_theory/test.tex', 'dist/notes/math/optimization_theory/test.tex'],
+  ['src/content/notes/cs/ai/code_minmaxtree.py', 'dist/My_Blog/cs/ai/code_minmaxtree.py'],
+  ['src/content/notes/math/optimization_theory/test.tex', 'dist/My_Blog/math/optimization_theory/test.tex'],
 ];
 for (const [source, destination] of attachments) {
   await mkdir(join(root, destination, '..'), { recursive: true });

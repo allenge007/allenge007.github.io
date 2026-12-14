@@ -53,6 +53,8 @@ for (const path of [
   'dist/notes/search/index.html',
   'dist/notes/cs/ai/code_minmaxtree.py',
   'dist/notes/math/optimization_theory/test.tex',
+  'dist/My_Blog/cs/ai/code_minmaxtree.py',
+  'dist/My_Blog/math/optimization_theory/test.tex',
   'dist/og.png',
   'dist/projects/geosketch-cot/index.html',
   'dist/projects/idagent/index.html',
@@ -86,6 +88,10 @@ await mustContain('src/components/Header.astro', /monthly-salary-cat-static\.web
 await mustContain('dist/math/optimization_theory/chapter1/index.html', /\/notes\/math\/optimization_theory\/chapter1\//, 'legacy math redirect');
 await mustContain('dist/cs/os/chapter1/index.html', /\/notes\/cs\/os\/chapter1\//, 'legacy computer science redirect');
 await mustContain('dist/blog/posts/myfirst/index.html', /\/blog\/2025\/05\/23\/myfirst\//, 'legacy blog redirect');
+await mustContain('dist/My_Blog/index.html', /content="0;url=\/"/, 'old blog homepage redirect');
+await mustContain('dist/My_Blog/math/signals_and_systems/FFT/index.html', /\/notes\/math\/signals_and_systems\/FFT\//, 'old blog math redirect');
+await mustContain('dist/My_Blog/blog/2026/01/15/期末周生存报告/index.html', /\/blog\/2026\/01\/15\/2026\.1\.15\//, 'old blog post redirect');
+await mustNotContain('dist/sitemap-0.xml', /\/My_Blog\//, 'old blog redirects excluded from sitemap');
 await mustContain('dist/notes/admonitions/index.html', /class="note-admonition/, 'Astro admonition');
 await mustContain('dist/notes/admonitions/index.html', /<details[^>]+note-admonition/, 'Astro collapsible block');
 await mustContain('dist/notes/content-tabs/index.html', /data-note-tabs/, 'Astro tabs');
