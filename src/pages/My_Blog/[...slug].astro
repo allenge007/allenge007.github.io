@@ -1,0 +1,40 @@
+---
+import LegacyRedirect from '../../components/LegacyRedirect.astro';
+import { legacyNotePaths } from '../../lib/legacy-paths';
+
+export function getStaticPaths() {
+  const redirects: Array<[string | undefined, string]> = [
+    [undefined, '/'],
+    ['about/about_me', '/about/'],
+    ['admonitions', '/notes/admonitions/'],
+    ['code-examples', '/notes/code-examples/'],
+    ['content-tabs', '/notes/content-tabs/'],
+    ['blog', '/blog/'],
+    ['blog/2025/05/23/my-first-blog', '/blog/2025/05/23/myfirst/'],
+    ['blog/2025/06/11/六月十一日', '/blog/2025/06/11/weather/'],
+    ['blog/2025/06/12/大学城外卖品鉴', '/blog/2025/06/12/waimai/'],
+    ['blog/2026/01/15/期末周生存报告', '/blog/2026/01/15/2026.1.15/'],
+    ['blog/archive/2025', '/blog/'],
+    ['blog/archive/2026', '/blog/'],
+    ['blog/category/品鉴', '/blog/tags/%E5%93%81%E9%89%B4/'],
+    ['blog/category/随笔', '/blog/tags/%E9%9A%8F%E7%AC%94/'],
+    ['blog/tags', '/blog/'],
+    ['cs/ai/minmaxtree.hidden', '/notes/cs/ai/minmaxtree.hidden/'],
+    ['project', '/projects/'],
+    ['project/DeepseekCLI', '/projects/deepseek-cli/'],
+  ];
+  const notes = (['math', 'cs'] as const).flatMap((section) =>
+    legacyNotePaths(section).map(({ params, props }) => ({
+      params: { slug: params.slug ? `${section}/${params.slug}` : section },
+      props,
+    })),
+  );
+  return [
+    ...redirects.map(([slug, target]) => ({ params: { slug }, props: { target } })),
+    ...notes,
+  ];
+}
+
+const { target } = Astro.props;
+---
+<LegacyRedirect target={target} label="这个页面已迁移，正在打开新地址…" />

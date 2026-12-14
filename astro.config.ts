@@ -15,7 +15,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !page.includes('/404/') && !page.includes('/legacy/'),
+      filter: (page) => !page.includes('/404/') && !page.includes('/legacy/') && !page.includes('/My_Blog/'),
     }),
   ],
   markdown: {
