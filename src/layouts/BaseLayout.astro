@@ -107,10 +107,16 @@ const searchKind = /^\/(en\/)?projects\/[^/]+\/$/.test(canonicalPath)
     </script>
     <script is:inline>
       (() => {
-        // Arrive at a search hit without scrolling through the chapters above it.
-        // Leave reloads and history traversal to native scroll restoration.
+        // Deep links open at a passage. Reserve shared cover transitions for
+        // page-to-page navigation so a slow response never animates the wrong section.
+        addEventListener('pageswap', ({ activation, viewTransition }) => {
+          if (viewTransition && activation?.entry?.url?.includes('#')) {
+            viewTransition.skipTransition();
+          }
+        });
         if (!location.hash) return;
         const root = document.documentElement;
+        // Leave reloads and history traversal to native scroll restoration.
         if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
           root.style.scrollBehavior = 'auto';
           addEventListener('pageshow', () => requestAnimationFrame(() => {
@@ -126,25 +132,47 @@ const searchKind = /^\/(en\/)?projects\/[^/]+\/$/.test(canonicalPath)
         expect.setAttribute('blocking', 'render');
         document.head.append(expect);
         root.style.scrollBehavior = 'auto';
+        root.style.overflowAnchor = 'none';
         const landing = new AbortController();
         const { signal } = landing;
-        const release = () => {
+        const align = () => {
+          if (!signal.aborted) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        };
+        // Line breaks can change while the HTML is still streaming, before
+        // deferred scripts have run. Adjust during layout, before painting.
+        const layout = new ResizeObserver(align);
+        layout.observe(root);
+        const release = (event) => {
           landing.abort();
-          root.style.removeProperty('scroll-behavior');
+          layout.disconnect();
+          root.style.removeProperty('overflow-anchor');
+          const restore = () => root.style.removeProperty('scroll-behavior');
+          // An early gesture can finish before the browser resolves :target.
+          // Cancel that one pending native scroll at the reader's position.
+          if (!event || event.type === 'hashchange' || event.type === 'pagehide' ||
+              document.readyState === 'complete' || document.querySelector(':target')) return restore();
+          const hash = location.hash;
+          document.addEventListener('DOMContentLoaded', () => {
+            const top = scrollY;
+            requestAnimationFrame(() => {
+              if (location.hash === hash) scrollTo({ top, behavior: 'instant' });
+              restore();
+            });
+          }, { once: true });
         };
         // Once the reader interacts, late font loads must never move them back.
         for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange', 'pagehide']) {
           addEventListener(event, release, { signal, passive: true, capture: true });
         }
-        let transition;
-        addEventListener('pagereveal', (event) => { transition = event.viewTransition?.finished; }, { signal });
-        document.addEventListener('DOMContentLoaded', () => {
-          const target = document.getElementById(id);
-          if (!target) return release();
-          const align = () => target.scrollIntoView({ block: 'start', behavior: 'instant' });
-          align();
-          requestAnimationFrame(async () => {
-            await Promise.allSettled([document.fonts.ready, transition]);
+        // The first paint can precede deferred modules and DOMContentLoaded.
+        addEventListener('pagereveal', align, { signal, once: true });
+        document.addEventListener('readystatechange', () => {
+          if (document.getElementById(id)) align();
+          else release();
+        }, { signal, once: true });
+        addEventListener('load', async () => {
+          await document.fonts.ready;
+          requestAnimationFrame(() => {
             if (signal.aborted) return;
             align();
             release();
