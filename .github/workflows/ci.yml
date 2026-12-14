@@ -37,8 +37,8 @@ jobs:
       - name: Build Astro Notes, CNAME, and Pagefind
         run: npm run build
 
-      - name: Verify links, Notes regression, content and historical URLs
-        run: npm run test:links && npm run test:notes && npm run test:content && npm run test:legacy && npm run test:journal
+      - name: Verify links, Notes, content, historical URLs and interactive search
+        run: npm run test:links && npm run test:notes && npm run test:content && npm run test:legacy && npm run test:journal && npm run test:search
 
       - name: Upload combined build
         uses: actions/upload-artifact@v4

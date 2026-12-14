@@ -214,6 +214,14 @@
   overflow-x: auto;
   overflow-y: hidden;
 }
+.notes-prose :not(.katex-display) > .katex:has(.mtable) {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+  padding-block: .35em;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
 
 .note-admonition {
   --admonition-color: var(--blue);
