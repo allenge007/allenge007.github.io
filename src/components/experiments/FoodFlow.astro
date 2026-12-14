@@ -1,0 +1,72 @@
+---
+import type { Locale } from '../../../site.config';
+interface Props { locale: Locale }
+const zh = Astro.props.locale==='zh';
+// These are the two capacity experiments in the project report. Use the
+// same scale in both states so changes in bar length remain meaningful.
+const strategies=['Batch','RouteMinETA','RouteBatch'];
+const measures=[
+  { name: zh ? '平均送达时间' : 'Mean ETA', unit: zh ? ' 分钟' : ' min', max: 40,
+    scarce: [39.84,31.21,32.44], ample:[24.98,25.07,26.27] },
+  { name: zh ? '超时率' : 'Timeout rate', unit: '%', max: 40,
+    scarce: [32.06,10.94,14.14], ample:[3.48,3.86,4.80] },
+];
+---
+<figure data-dispatch>
+  <fieldset>
+    <legend class="sr-only">{zh ? '模拟骑手人数' : 'Simulated courier pool'}</legend>
+    <div class="options">
+      <span>{zh ? '模拟规模' : 'Simulation'}</span>
+      {[30,120].map(n=><label>
+        <input type="radio" name="couriers" value={n} checked={n===30} />
+        <span>{n}{zh ? ' 名骑手' : ' couriers'}</span>
+      </label>)}
+    </div>
+    {measures.map(measure => <div class="metric">
+      <h3>{measure.name}</h3>
+      {strategies.map((strategy,i)=><div class="row" style={`--a:${measure.scarce[i]/measure.max*100}%;--b:${measure.ample[i]/measure.max*100}%`}>
+        <span>{strategy}</span>
+        <div class="bar" aria-hidden="true"><i></i></div>
+        <span class="values">
+          <span class="scarce">{measure.scarce[i].toFixed(2)}</span>
+          <span class="ample">{measure.ample[i].toFixed(2)}</span>{measure.unit}
+        </span>
+      </div>)}
+    </div>)}
+  </fieldset>
+  <figcaption>
+    <span class="scarce">{zh ? '30 名骑手时，RouteMinETA 比批量派单平均快 8.63 分钟，超时率低 21.12 个百分点。' : 'With 30 couriers, RouteMinETA saves 8.63 minutes on average and cuts timeouts by 21.12 percentage points compared with Batch.'}</span>
+    <span class="ample">{zh ? '120 名骑手时，批量派单略快于 RouteMinETA。两者的平均送达时间只差 0.09 分钟。' : 'With 120 couriers, Batch is slightly faster than RouteMinETA. Mean delivery times differ by only 0.09 minutes.'}</span>
+  </figcaption>
+</figure>
+<script>
+  import { followOptions } from '../../lib/scroll-example';
+  document.querySelectorAll<HTMLElement>('[data-dispatch]').forEach(followOptions);
+</script>
+<style>
+  figure { padding-block: 15px; }
+  fieldset { padding: 0; margin: 0; min-width: 0; border: 0; }
+  .options { display: flex; align-items: center; column-gap: 8px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .options > span { margin-right: auto; font-size: .83rem; color: var(--muted); }
+  label { position: relative; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; margin: 0; opacity: 0; }
+  label span { display: block; padding: 11px 10px; font-size: .9rem; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  input:checked + span { border-color: var(--blue); color: var(--blue); }
+  input:focus-visible + span { outline: 2px solid var(--focus); }
+  h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 530; }
+  .metric { padding-block: 22px; }
+  .metric + .metric { border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 7.3em minmax(0,1fr) 6.3em; align-items: center; gap: 11px; padding-block: 6px; color: var(--muted); font-size: .87rem; }
+  .values { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bar { height: 9px; background: var(--surface); }
+  .bar i { display: block; height: 100%; width: var(--a); background: var(--line-strong); transition: width .59s cubic-bezier(.23,.62,.19,1),background .24s; }
+  figure:has([value="120"]:checked) .bar i { width: var(--b); }
+  figure:has([value="30"]:checked) .row:nth-of-type(2) i, figure:has([value="120"]:checked) .row:first-of-type i { background: var(--blue); }
+  figure:has([value="30"]:checked) .ample, figure:not(:has([value="30"]:checked)) .scarce { display: none; }
+  figcaption { border-top: 1px solid var(--line); padding-top: 17px; color: var(--ink-soft); font-size: .93rem; min-height: 5.4em; }
+  @media (max-width: 480px) {
+    .row { font-size: .79rem; gap: 7px; grid-template-columns: 6.9em minmax(0,1fr) 5.75em; }
+    label span { padding-inline: 6px; }
+    .options > span:lang(en) { flex-basis: 100%; }
+  }
+</style>

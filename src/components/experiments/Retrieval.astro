@@ -1,0 +1,114 @@
+---
+import type { Locale } from '../../../site.config';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const zh = locale === 'zh';
+// In the report's order: random, unseen dataset, unseen idea. Keep columns
+// explicit so the strict and cluster-aware evaluations cannot be confused.
+const results = {
+  AI: {
+    MRR: [[.1426, .2957], [.1326, .2798], [.1273, .2722]],
+    'R@10': [[.2764, .5802], [.2446, .5482], [.2257, .5097]],
+  },
+  Database: {
+    MRR: [[.1809, .3334], [.1700, .2774], [.1433, .3052]],
+    'R@10': [[.3511, .6546], [.3559, .6494], [.2583, .5789]],
+  },
+};
+const labels = zh ? ['随机划分', '新数据集', '新想法'] : ['Random split', 'Unseen dataset', 'Unseen idea'];
+const strict = zh ? '原标注' : 'Exact match';
+const relaxed = zh ? '含同簇候选' : 'Same cluster accepted';
+const captions = zh
+  ? ['MRR 是正确数据集排名倒数的平均值。排在第一计 1，第二计 ½。', 'R@10 衡量前十个候选中找回了多少相关数据集。']
+  : ['MRR averages reciprocal ranks. First place scores 1, second place scores ½.', 'R@10 measures how many relevant datasets appear in the first ten results.'];
+---
+<figure class="retrieval" aria-label={zh ? 'IDAgent 检索实验对比' : 'IDAgent retrieval results'} data-retrieval data-results={JSON.stringify(results)}>
+  <div class="settings" hidden>
+    <div role="group" aria-label={zh ? '论文领域' : 'Paper domain'}>
+      {Object.keys(results).map((key, index) => <button data-domain={key} aria-pressed={index === 0 ? 'true' : 'false'}>{key}</button>)}
+    </div>
+    <div role="group" aria-label={zh ? '评估指标' : 'Evaluation metric'}>
+      {Object.keys(results.AI).map((key, index) => <button data-metric={key} aria-pressed={index === 0 ? 'true' : 'false'}>{key}</button>)}
+    </div>
+  </div>
+  <div class="compare" aria-live="polite" aria-atomic="true">
+    <div class="legend">
+      <b data-current>AI / MRR</b>
+      <span>{strict}</span><span>{relaxed}</span>
+    </div>
+    {results.AI.MRR.map(([a,b], i) => (
+      <div class="row" style={`--a: ${a * 250}%; --b: ${b * 250}%`}>
+        <span>{labels[i]}</span>
+        <div class="plot">
+          <i aria-hidden="true"></i>
+          <span class="value first"><span class="sr-only">{strict} </span><span data-a>{a.toFixed(4)}</span></span>
+          <span class="value second"><span class="sr-only">{relaxed} </span><span data-b>{b.toFixed(4)}</span></span>
+        </div>
+      </div>
+    ))}
+    <div class="axis" aria-hidden="true">{[0,1,2,3,4].map(i => <span>{(i / 10).toFixed(1)}</span>)}</div>
+  </div>
+  <figcaption>{captions.map((text,i) => <span hidden={i > 0}>{text}</span>)}</figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-retrieval]').forEach((root) => {
+    const results: Record<string, Record<string, [number, number][]>> = JSON.parse(root.dataset.results!);
+    const buttons = root.querySelectorAll<HTMLButtonElement>('button');
+    let domain = 'AI';
+    let metric = 'MRR';
+    buttons.forEach(button => button.addEventListener('click', () => {
+      domain = button.dataset.domain ?? domain;
+      metric = button.dataset.metric ?? metric;
+      const recall = metric === 'R@10';
+      const max = recall ? .8 : .4;
+      buttons.forEach(el => el.setAttribute('aria-pressed', String(el.dataset.domain === domain || el.dataset.metric === metric)));
+      root.querySelector('[data-current]')!.textContent = domain + ' / ' + metric;
+      root.querySelectorAll<HTMLElement>('.row').forEach((row, i) => {
+        const [a,b] = results[domain][metric][i];
+        row.style.setProperty('--a', (a / max * 100) + '%');
+        row.style.setProperty('--b', (b / max * 100) + '%');
+        row.querySelector('[data-a]')!.textContent = a.toFixed(4);
+        row.querySelector('[data-b]')!.textContent = b.toFixed(4);
+      });
+      root.querySelectorAll('.axis > span').forEach((el, i) => { el.textContent = (i * max / 4).toFixed(1); });
+      root.querySelectorAll<HTMLElement>('figcaption > span').forEach((el, i) => { el.hidden = i !== Number(recall); });
+    }));
+    root.querySelector<HTMLElement>('.settings')!.hidden = false;
+  });
+</script>
+<style>
+  .retrieval { --inset: 25%; font-size: .82rem; max-width: 720px; margin-inline: auto; }
+  .settings, .settings div, .legend, .legend span, .axis { display: flex; align-items: center; }
+  .settings { justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .settings div { border: 1px solid var(--line); border-radius: 6px; padding: 3px; gap: 2px; }
+  button { padding: 6px 11px; font: 500 .8rem/1.65 var(--font-body); color: var(--muted); border: 0; border-radius: 4px; background: transparent; }
+  button:hover { color: var(--ink); }
+  button[aria-pressed=true] { background: var(--blue-soft); color: var(--blue-strong); }
+  .legend { margin-block: 28px 16px; gap: 16px; flex-wrap: wrap; font-size: .8rem; }
+  .legend b { margin-right: auto; font-weight: 550; }
+  .legend span { color: var(--muted); gap: 8px; }
+  .legend span::before, .value::before { content: ""; display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--page); border: 1.5px solid var(--ink); }
+  .legend span:last-child::before, .value.second::before { background: var(--blue); border-color: var(--blue); }
+  .row { display: grid; grid-template-columns: var(--inset) 1fr; color: var(--ink-soft); align-items: center; padding-right: 14px; }
+  .plot { position: relative; height: 78px; background: linear-gradient(to right,var(--line) 1px,transparent 1px) 0 0/25% 100%; border-right: 1px solid var(--line); }
+  .plot i { position: absolute; top: 50%; height: 1.5px; background: var(--blue); left: var(--a); right: calc(100% - var(--b)); transition: left .4s, right .4s; }
+  .value { position: absolute; top: 50%; left: var(--a); transform: translate(-50%, -50%); text-align: center; font: .83rem/1.2 var(--mono); transition: left .4s; }
+  .value.second { left: var(--b); color: var(--blue); }
+  .value > :last-child { position: absolute; left: 50%; transform: translateX(-50%); top: 14px; }
+  .value.second > :last-child { top: auto; bottom: 14px; }
+  .axis { justify-content: space-between; margin: 10px 2px 0 calc(var(--inset) - 9px); font: .72rem var(--mono); color: var(--muted); }
+  figcaption { color: var(--muted); font-size: .84rem; margin-top: 20px; }
+  @media (max-width: 1024px) {
+    .retrieval { --inset: 27%; }
+    button { font-size: .75rem; padding-inline: 9px; }
+    .legend { gap: 10px; }
+    .row, .legend, .value { font-size: .75rem; }
+    .settings { gap: 6px; }
+  }
+  @media (max-width: 390px) {
+    .legend b { width: 100%; }
+    button { padding-inline: 7px; }
+  }
+</style>

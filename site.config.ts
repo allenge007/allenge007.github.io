@@ -11,12 +11,12 @@ export interface SiteNavigationItem {
 export const siteConfig = {
   url: 'https://www.allenge.me',
   title: {
-    zh: 'Allenge · 项目、写作与 Notes',
-    en: 'Allenge · Projects, Writing & Notes',
+    zh: 'Allenge · 研究札记与日常',
+    en: 'Allenge · Research & everyday notes',
   },
   description: {
-    zh: '收集可复现的实验、计算机科学 Notes，以及校园与城市之间的日常观察。',
-    en: 'Reproducible experiments, computer science notes, and observations from campus and the city.',
+    zh: 'Allenge 的个人网站。在广州读计算机科学，研究 AI 推理与决策，也记录课程、校园和生活。',
+    en: 'Allenge’s journal of AI reasoning, computer science projects, coursework and life in Guangzhou.',
   },
   identity: {
     name: {
@@ -71,7 +71,7 @@ export const siteConfig = {
       href: { zh: '/blog/', en: '/en/blog/' },
     },
     {
-      label: { zh: 'Notes', en: 'Notes' },
+      label: { zh: '笔记', en: 'Notes' },
       href: { zh: '/notes/', en: '/notes/' },
     },
     {
@@ -83,17 +83,10 @@ export const siteConfig = {
 
 export const profileContent = {
   hero: {
-    eyebrow: {
-      zh: 'Writing · Projects · Notes',
-      en: 'Writing · Projects · Notes',
-    },
-    title: {
-      zh: '一座持续生长的\n数字书房',
-      en: 'A living notebook\nfor ideas in motion',
-    },
+    greeting: { zh: '你好，我是', en: 'Hello, I’m' },
     intro: {
-      zh: '这里收集可复现的实验、仍在推敲的想法、课程 Notes，以及校园与城市之间偶然遇见的片刻。可以从一篇文章、一项系统，或一条尚未写完的笔记开始。',
-      en: 'A place for reproducible experiments, ideas still under revision, course notes, and small observations from campus and the city. Start with an essay, a working system, or an unfinished trail through the Notes.',
+      zh: '我在中山大学读计算机科学。\n这里记录我做的项目和在广州的日常。',
+      en: 'I study computer science at Sun Yat-sen University. This is where I share my projects and write about life in Guangzhou.',
     },
   },
   research: [

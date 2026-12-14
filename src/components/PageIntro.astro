@@ -8,8 +8,15 @@ interface Props {
 }
 const { kicker, title, description } = Astro.props;
 ---
-<header class="page-intro shell" data-reveal>
+<header class="page-intro shell">
   <p class="section-kicker">{kicker}</p>
   <h1>{title}</h1>
   <p>{description}</p>
 </header>
+
+<style>
+  .page-intro { max-width: var(--shell); }
+  .page-intro .section-kicker { margin-bottom: 17px; }
+  .page-intro h1 { max-width: 16ch; }
+  .page-intro > p:last-child { max-width: 62ch; }
+</style>

@@ -16,7 +16,9 @@
     "test:links": "node scripts/check-links.mjs",
     "test:notes": "node scripts/check-notes-regression.mjs",
     "test:content": "node scripts/check-content-contracts.mjs",
-    "verify": "node scripts/prepare-notes.mjs && ASTRO_TELEMETRY_DISABLED=1 astro check && ASTRO_TELEMETRY_DISABLED=1 astro build && node scripts/postbuild.mjs && pagefind --site dist && node scripts/check-links.mjs && node scripts/check-notes-regression.mjs && node scripts/check-content-contracts.mjs"
+    "test:legacy": "node --experimental-strip-types scripts/check-legacy.mjs",
+    "test:journal": "node --experimental-strip-types scripts/check-journal.mjs",
+    "verify": "npm run check && npm run build && npm run test:links && npm run test:notes && npm run test:content && npm run test:legacy && npm run test:journal"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.2.1",
@@ -24,7 +26,7 @@
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "@fontsource-variable/inter": "^5.2.8",
-    "@fontsource/solway": "^5.2.8",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "astro": "^7.0.9",
     "katex": "^0.17.0",
     "mermaid": "^11.16.0",

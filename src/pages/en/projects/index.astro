@@ -1,14 +1,7 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import PageIntro from '../../../components/PageIntro.astro';
-import ProjectCard from '../../../components/ProjectCard.astro';
-
-const projects = (await getCollection('projects')).sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || b.data.date.localeCompare(a.data.date));
+import ProjectIndex from '../../../components/ProjectIndex.astro';
 ---
-<BaseLayout locale="en" title="Projects" description="Research prototypes, course projects, and personal tools—each described through its problem, approach, tech stack, and outcome." alternatePath="/projects/" alternateLocale="zh">
-  <PageIntro locale="en" kicker="Projects" title="Research Prototypes & Systems" description="Projects we have implemented, reproduced, and measured—documented with demos, evidence, negative results, engineering boundaries, and next steps." />
-  <section class="listing-section shell project-listing" aria-label="Project list">
-    {projects.map((project) => <ProjectCard project={project} locale="en" />)}
-  </section>
+<BaseLayout locale="en" title="Projects" description="Protein Studio, my personal AI infrastructure and an archive of research and engineering projects." alternatePath="/projects/" alternateLocale="zh">
+  <ProjectIndex locale="en" />
 </BaseLayout>

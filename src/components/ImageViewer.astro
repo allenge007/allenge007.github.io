@@ -1,0 +1,86 @@
+---
+import type { Locale } from '../../site.config';
+import Icon from './Icon.astro';
+interface Props { locale: Locale }
+const zh = Astro.props.locale === 'zh';
+---
+<dialog data-viewer data-pagefind-ignore aria-label={zh ? '图片浏览' : 'Image viewer'}
+  data-open-label={zh ? '放大查看' : 'Enlarge'}>
+  <form method="dialog">
+    <button aria-label={zh ? '关闭图片' : 'Close image'}><Icon name="close" size={22} /></button>
+  </form>
+  <div class="viewer-image"></div>
+  <div class="viewer-caption">
+    <button type="button" data-prev aria-label={zh ? '上一张图' : 'Previous image'}><Icon name="left" size={21} /></button>
+    <span aria-live="polite"></span>
+    <button type="button" data-next aria-label={zh ? '下一张图' : 'Next image'}><Icon name="right" size={21} /></button>
+  </div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('[data-viewer]');
+  if (viewer && typeof viewer.showModal === 'function') {
+    const target = viewer.querySelector<HTMLElement>('.viewer-image')!;
+    const caption = viewer.querySelector<HTMLElement>('.viewer-caption span')!;
+    const prev = viewer.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = viewer.querySelector<HTMLButtonElement>('[data-next]')!;
+    const sources = Array.from(document.querySelectorAll<HTMLImageElement>(
+      'main img[data-zoom], .blog-post .prose img, .post-cover img, .project-report figure img, .project-detail-visual img'
+    )).filter(image => !image.closest('a, button'));
+    let group: HTMLImageElement[] = [];
+    let index = 0;
+    const show = (n: number) => {
+      index = (n + group.length) % group.length;
+      const image = group[index];
+      const full = image.cloneNode(false) as HTMLImageElement;
+      full.removeAttribute('style');
+      full.removeAttribute('data-theme-image');
+      full.loading = 'eager';
+      full.sizes = '96vw';
+      target.replaceChildren(full);
+      caption.textContent = image.alt;
+      prev.hidden = next.hidden = group.length < 2;
+    };
+    sources.forEach(image => {
+      const source = image.closest('picture') ?? image;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'zoom-open';
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.setAttribute('aria-label', viewer.dataset.openLabel + ' · ' + image.alt);
+      if (image.dataset.themeImage) button.dataset.themeImage = image.dataset.themeImage;
+      source.replaceWith(button);
+      button.append(source);
+      button.addEventListener('click', () => {
+        group = sources.filter(el => el.getClientRects().length && !el.closest('.is-image-error'));
+        if (!group.includes(image)) return;
+        show(group.indexOf(image));
+        viewer.showModal();
+      });
+    });
+    prev.addEventListener('click', () => show(index - 1));
+    next.addEventListener('click', () => show(index + 1));
+    viewer.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') show(index + 1);
+      if (event.key === 'ArrowLeft') show(index - 1);
+    });
+    viewer.addEventListener('click', event => {
+      if (event.target === viewer || event.target === target) viewer.close();
+    });
+    viewer.addEventListener('close', () => target.replaceChildren());
+  }
+</script>
+
+<style>
+  :global(html:has(dialog[data-viewer][open])) { overflow: hidden; }
+  :global(.zoom-open) { display: block; width: 100%; background: transparent; border: 0; padding: 0; cursor: zoom-in; text-align: inherit; }
+  dialog { position: fixed; margin: auto; width: 100vw; height: 100dvh; max-width: 100%; max-height: 100%; padding: 0; border: none; background: transparent; color: #f7f9ff; }
+  dialog[open] { display: grid; grid-template-rows: 60px minmax(0,1fr) auto; }
+  dialog::backdrop { background: rgb(9 12 18 / .94); }
+  form { display: flex; justify-content: flex-end; align-items: center; padding: 0 16px; }
+  dialog button { display: grid; place-items: center; width: 44px; height: 44px; background: transparent; border: 0; padding: 0; flex-shrink: 0; }
+  dialog button:hover { color: #aac1ff; }
+  .viewer-image { display: grid; place-items: center; min-width: 0; min-height: 0; padding-inline: 2vw; grid-template-rows: minmax(0,1fr); }
+  .viewer-image :global(img) { object-fit: contain; width: auto; height: auto; max-width: 100%; max-height: 100%; }
+  .viewer-caption { display: flex; align-items: center; justify-content: center; text-align: center; gap: 15px; font-size: .92rem; padding: 10px 16px 24px; }
+</style>

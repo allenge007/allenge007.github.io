@@ -36,7 +36,21 @@ const projects = defineCollection({
       stack: z.array(z.string()),
       metrics: projectMetrics,
       featured: z.boolean().default(false),
+      // A single featured flag is enough for a new project. All presentation
+      // fields are optional and the report is independent from the homepage.
+      order: z.number().default(100),
+      illustration: z.enum(['fold', 'network', 'notebook']).default('notebook'),
+      introduction: localized.optional(),
+      focus: localized.optional(),
+      caseStudy: z.enum(['studio', 'infra']).optional(),
+      chapters: z.array(z.object({
+        visual: z.enum(['timeline', 'group', 'review', 'recall', 'reading', 'compute']),
+        heading: localized,
+        body: localized,
+        caption: localized,
+      })).default([]),
       image: z.string().optional(),
+      shareImage: z.string().optional(),
       imageDark: z.string().optional(),
       imageAlt: localized.optional(),
       links,

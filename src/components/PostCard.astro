@@ -3,50 +3,78 @@ import { Picture } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../../site.config';
 import { resolvePostCover } from '../data/content-images';
+import Icon from './Icon.astro';
 
 interface Props {
   post: CollectionEntry<'posts'>;
   locale: Locale;
-  featured?: boolean;
+  compact?: boolean;
 }
 
-const { post, locale, featured = false } = Astro.props;
-const href = `/blog/${post.data.slug}/`;
-const cover = resolvePostCover(post.data.cover);
-const coverRatio = cover ? `${cover.width} / ${cover.height}` : undefined;
-const date = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
-  year: 'numeric', month: 'short', day: '2-digit', timeZone: 'Asia/Shanghai',
-}).format(post.data.date);
+const { post, locale, compact = false } = Astro.props;
+const { title, description, tags, lang, slug, date } = post.data;
+const href = '/blog/' + slug + '/';
+const cover = !compact && resolvePostCover(post.data.cover);
+const iso = date.toISOString().slice(0, 10);
+const Heading = compact ? 'h3' : 'h2';
 ---
-
-<article class:list={['post-card', featured && 'post-card-featured', !post.data.cover && 'post-card-no-cover']} data-reveal>
-  {cover && (
-    <a
-      class="post-card-image"
-      href={href}
-      tabindex="-1"
-      aria-hidden="true"
-      data-image-shell
-      style={`--post-cover-ratio: ${coverRatio}`}
-    >
-      <Picture
-        src={cover}
-        alt=""
-        widths={[420, 720, 960]}
-        sizes={featured ? '(max-width: 760px) 100vw, 54vw' : '(max-width: 760px) 100vw, 31vw'}
-        formats={['avif', 'webp']}
-        fallbackFormat="webp"
-        loading="lazy"
-        data-fallback-image
-      />
-    </a>
-  )}
-  <div class="post-card-body">
-    <div class="post-meta"><time datetime={post.data.date.toISOString()}>{date}</time><span>{post.data.lang.toUpperCase()}</span></div>
-    <h3><a href={href}>{post.data.title}</a></h3>
-    <p>{post.data.description}</p>
-    <ul class="tag-list">
-      {post.data.tags.slice(0, 3).map((tag) => <li><a href={`/blog/tags/${encodeURIComponent(tag)}/`}>#{tag}</a></li>)}
-    </ul>
+<article class:list={['post-card', { compact, 'post-card-no-cover': !cover }]} lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <time datetime={iso}>{iso.replaceAll('-', '.')}</time>
+  <div class="body">
+    <Heading>
+      <a href={href}>{title} <Icon name="out" size={17} /></a>
+    </Heading>
+    {!compact && (
+      <>
+        <p>{description}</p>
+        <ul class="tag-list" aria-label={locale === 'zh' ? '标签' : 'Tags'}>
+          {tags.map(tag => <li><a href={'/blog/tags/' + encodeURIComponent(tag) + '/'}>#{tag}</a></li>)}
+        </ul>
+      </>
+    )}
   </div>
+  {cover && <a class="post-card-image" href={href} tabindex="-1" aria-hidden="true" data-image-shell>
+    <Picture
+      src={cover}
+      alt=""
+      widths={[320, 480, 720]}
+      sizes="(max-width: 600px) 89vw, 228px"
+      formats={['avif', 'webp']}
+      fallbackFormat="webp"
+      loading="lazy"
+      data-fallback-image
+    />
+  </a>}
 </article>
+
+<style>
+  .post-card { display: grid; align-items: start; gap: 22px 5%; grid-template-columns: minmax(100px,.26fr) 1fr 21%; padding-block: 44px; border-bottom: 1px solid var(--line); }
+  .post-card-no-cover .body { grid-column: 2 / -1; }
+  time { padding-top: .65em; font: .83rem/1.4 var(--mono); letter-spacing: .01em; color: var(--faint); }
+  h2, h3 { margin: 0; font: 580 clamp(1.5rem,2.25vw,2.12rem)/1.45 var(--serif); letter-spacing: -.024em; }
+  a { text-decoration: none; }
+  :is(h2,h3) a:hover, article:has(.post-card-image:hover) h2 a { color: var(--blue); }
+  :is(h2,h3) :global(svg) { display: inline-block; margin-left: .35em; vertical-align: .07em; color: var(--faint); transition: transform .2s, color .2s; }
+  :is(h2,h3) a:hover :global(svg) { color: var(--blue); transform: translate(2px,-2px); }
+  .body p { color: var(--muted); margin: .75em 0 .9em; font-size: 1rem; }
+  .post-card-image { width: 100%; aspect-ratio: 3/2; max-width: 252px; justify-self: end; align-self: center; overflow: hidden; border-radius: 4px; }
+  .post-card-image :global(:is(picture,img)) { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+  .post-card-image:hover :global(img) { transform: scale(1.04); }
+  .compact { display: flex; flex-direction: column; gap: 11px; padding: 23px 0; }
+  .compact:first-child { padding-top: 0; }
+  .compact time { padding: 0; font-size: .78rem; }
+  .compact h3 { font-size: clamp(1.3rem,1.8vw,1.75rem); }
+  .compact .body { width: 100%; }
+  .compact h3 a { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  @media (max-width: 860px) {
+    .post-card:not(.compact) { grid-template-columns: 1fr 25%; gap: 12px 4%; padding: 28px 0; }
+    time { grid-column: 1 / -1; padding: 0; }
+    .post-card-no-cover .body { grid-column: 1 / -1; }
+    .post-card-image { aspect-ratio: 1; align-self: start; }
+  }
+  @media (max-width: 600px) {
+    .post-card:not(.compact) { grid-template-columns: 1fr; }
+    .post-card-image { aspect-ratio: 2.2; max-width: none; margin-top: 8px; }
+    .compact { padding: 19px 0; }
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+import type { Locale } from '../../../site.config';
+import Icon from '../Icon.astro';
+interface Props { locale: Locale }
+const zh = Astro.props.locale === 'zh';
+const steps = zh ? [
+  '在梯形 ABCD 中，AD 平行于 BC，E 是 AD 的中点。',
+  '连接 BE 和 EC。',
+  '从 B 经过 F 作射线，标出它与 EC 的交点 G。',
+  '以 B 为圆心、CD 为半径画弧，与射线 BG 相交于 H。',
+  '连接 DH。此时 H 在射线 BG 上，且 BH 与 CD 等长。',
+] : [
+  'In trapezoid ABCD, AD is parallel to BC. E is the midpoint of AD.',
+  'Draw BE and EC.',
+  'Draw the ray from B through F and mark its intersection G with EC.',
+  'Draw an arc centered on B with radius CD. It meets ray BG at H.',
+  'Join DH. H lies on ray BG, and BH has the same length as CD.',
+];
+const vertices = [
+  ['A',260,80,-23,-21],['B',80,440,-23,39],['C',800,440,13,39],
+  ['D',620,80,6,-21],['E',440,80,-9,-21],
+] as const;
+// The ray from B has slope −1/2. With G=(560,200) and F=(656,152),
+// B+(360,−180) lies on it and is exactly one CD away from B.
+const r = Math.hypot(360,180);
+const arcEnd = 440 - Math.sqrt(r*r-400*400);
+---
+<figure data-geometry data-steps={JSON.stringify(steps)} aria-label={zh ? '沿射线复制线段长度' : 'Copy a length onto a ray'}>
+  <svg class="construction" viewBox="0 0 880 510" role="img" aria-labelledby="geometry-title">
+    <title id="geometry-title">{steps.at(-1)}</title>
+    <path d="M260 80H620L800 440H80Z"/>
+    {vertices.map(([letter,x,y,dx,dy]) => <g>
+      <circle cx={x} cy={y} r="6"/><text x={x+dx} y={y+dy}>{letter}</text>
+    </g>)}
+    <g data-phase="1">
+      <path class="guide" d="M80 440L440 80 800 440"/>
+      <path d="M343 69l9 22M526 69l9 22"/>
+    </g>
+    <g data-phase="2" class="active">
+      <path d="M80 440L740 110m-25-1 25 1-15 20" pathLength="1"/>
+      <circle cx="560" cy="200" r="6"/><text x="555" y="248">G</text>
+      <circle cx="656" cy="152" r="6"/><text x="665" y="130">F</text>
+    </g>
+    <g data-phase="3" class="active">
+      <path class="guide" d={`M260 80A${r} ${r} 0 0 1 480 ${arcEnd}`}/>
+      <path d="M620 80L800 440M80 440L440 260" pathLength="1"/>
+      <path d="M252 339l12 24m-2-29 12 24M724 295l-24 12m29-2-24 12"/>
+      <circle cx="440" cy="260" r="8"/><text x="400" y="239">H</text>
+    </g>
+    <g data-phase="4" class="active">
+      <path d="M620 80L440 260" pathLength="1"/>
+      <text x="480" y="392" class="check">BH = CD</text>
+    </g>
+  </svg>
+  <div class="replay" hidden>
+    <button type="button" aria-label={zh ? '上一步' : 'Previous step'}><Icon name="previous" /></button>
+    <input type="range" min="0" max="4" value="4" aria-label={zh ? '作图步骤' : 'Construction step'} aria-valuetext={steps[4]}/>
+    <button type="button" aria-label={zh ? '下一步' : 'Next step'} disabled><Icon name="next" /></button>
+    <span class="number">05 / 05</span>
+  </div>
+  <figcaption>{steps[4]}</figcaption>
+</figure>
+<script>
+  import { followExample } from '../../lib/scroll-example';
+  document.querySelectorAll<HTMLElement>('[data-geometry]').forEach(root=>{
+    const labels: string[] = JSON.parse(root.dataset.steps!);
+    const slider = root.querySelector('input')!;
+    const [prev, next] = root.querySelectorAll('button');
+    const caption = root.querySelector('figcaption')!;
+    const draw = (step:number) => {
+      if (step<0 || step>=labels.length) return;
+      root.querySelectorAll<SVGGElement>('[data-phase]').forEach(layer=>{
+        layer.classList.toggle('pending', Number(layer.dataset.phase)>step);
+      });
+      slider.value=String(step);
+      slider.setAttribute('aria-valuetext',labels[step]);
+      caption.textContent=labels[step];
+      prev.disabled=step===0;
+      next.disabled=step===labels.length-1;
+      root.querySelector('.number')!.textContent=String(step+1).padStart(2,'0')+' / 05';
+    };
+    slider.addEventListener('input',()=>draw(slider.valueAsNumber));
+    prev.addEventListener('click',()=>draw(slider.valueAsNumber-1));
+    next.addEventListener('click',()=>draw(slider.valueAsNumber+1));
+    root.querySelector<HTMLElement>('.replay')!.hidden=false;
+    followExample(root,labels.length,draw);
+  });
+</script>
+<style>
+  .construction { width: 100%; display: block; color: var(--ink-soft); }
+  .construction path { fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .construction circle, .construction text { fill: currentColor; }
+  text { font: italic 490 36px var(--serif); }
+  .check { font-size: 35px; }
+  .active { color: var(--blue); }
+  .construction .guide { stroke: var(--faint); stroke-dasharray: 4 5; stroke-width: 1.2; }
+  [data-phase] { transition: opacity .21s; }
+  [data-phase].pending { opacity: 0; }
+  .construction [pathLength] { vector-effect: none; stroke-width: 2.9; stroke-dasharray: 1; transition: stroke-dashoffset .45s ease-out; }
+  .pending [pathLength] { stroke-dashoffset: 1; }
+  .replay { margin-top: 16px; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+  button { width: 41px; height: 41px; border: none; padding: 0; color: var(--blue); background: none; }
+  button:disabled { color: var(--line-strong); }
+  input { flex: 1; min-width: 0; accent-color: var(--blue); }
+  .number { font: .8rem var(--mono); color: var(--muted); white-space: nowrap; }
+  figcaption { margin: 10px 0 0; min-height: 3.6em; color: var(--ink-soft); font-size: .94rem; }
+</style>

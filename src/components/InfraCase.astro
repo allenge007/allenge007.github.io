@@ -1,0 +1,61 @@
+---
+import type { Locale } from '../../site.config';
+interface Props { locale: Locale }
+const zh = Astro.props.locale === 'zh';
+---
+<div class="demo" data-example data-pagefind-ignore>
+  <header>
+    <span class="demo-name">Compute Hub</span>
+    <span>{zh ? '示例数据' : 'Sample data'}</span>
+  </header>
+  <fieldset>
+    <legend class="sr-only">{zh ? '选择排队情境' : 'Choose a queue scenario'}</legend>
+    <div class="options">
+      {['slots','runtime'].map((id,i)=><label>
+        <input type="radio" name="scenario" value={id} checked={i===0} />
+        <span>{zh ? '情境 ' + (i+1) : 'Case ' + (i+1)}</span>
+      </label>)}
+    </div>
+    <dl>
+      <div>
+        <dt>{zh ? '空闲显存' : 'Free memory'}</dt>
+        <dd class="quantity">18 GB</dd>
+      </div>
+      <div>
+        <dt>{zh ? '已用并发名额' : 'Slots in use'}</dt>
+        <dd class="slots">
+          <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="opt-1">4 / 4</span><span class="opt-2">2 / 4</span>
+        </dd>
+      </div>
+      <div>
+        <dt>{zh ? '运行环境' : 'Runtime'}</dt>
+        <dd><span class="opt-1">{zh ? '已就绪' : 'Ready'}</span><span class="opt-2">{zh ? '尚未就绪' : 'Not ready'}</span></dd>
+      </div>
+    </dl>
+    <p class="result">
+      <strong class="opt-1">{zh ? '等待并发名额' : 'Waiting for a free slot'}</strong>
+      <strong class="opt-2">{zh ? '等待运行环境' : 'Waiting for the runtime'}</strong>
+      <span class="opt-1">{zh ? '显存仍有余量，四个运行名额都被占用。' : 'There is spare memory, but all four slots are in use.'}</span>
+      <span class="opt-2">{zh ? '还有两个名额，当前环境尚不能运行这项任务。' : 'Two slots are available. The required runtime is not ready.'}</span>
+    </p>
+  </fieldset>
+</div>
+
+<style>
+  .demo dl { margin: 14px 0 0; }
+  .demo dl div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-block: 18px; border-bottom: 1px solid var(--line); }
+  .demo dl div:last-child { border-bottom: none; }
+  .demo dt { color: var(--muted); }
+  .demo dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .quantity { font: 470 1.8rem/1.3 var(--serif); letter-spacing: -.03em; }
+  .slots,.bars { display: flex; align-items: center; gap: 13px; }
+  .bars { gap: 5px; }
+  .bars i { display: block; width: clamp(10px,1.45vw,22px); height: 19px; background: var(--blue); transition: background-color .42s; }
+  .bars i:last-child { transition-delay: .1s; }
+  fieldset:has([value="runtime"]:checked) .bars i:nth-child(n+3) { background: var(--line); }
+  fieldset:has([value="slots"]:checked) .opt-2,
+  fieldset:has([value="runtime"]:checked) .opt-1 { display: none; }
+  .demo .result { flex-direction: column; align-items: flex-start; }
+  .result span { font-size: .91rem; line-height: 1.62; }
+</style>

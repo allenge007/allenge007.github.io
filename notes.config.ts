@@ -12,9 +12,12 @@ const chapters = (base: string, titles: string[]): NoteNavItem[] => titles.map((
 export const notesConfig = {
   repository: 'allenge007/allenge007.github.io',
   branch: 'main',
+  // Only notes containing one of these spellings receive the other as an
+  // index term. Keep readers' original spelling and heading links intact.
+  searchAliases: [['傅里叶', '傅立叶']],
   labels: {
     home: 'Notes',
-    search: '搜索 Notes',
+    search: '搜索笔记',
     contents: '目录',
     onThisPage: '本页目录',
     previous: '上一篇',
@@ -53,14 +56,14 @@ export const notesConfig = {
           title: '最优化理论',
           href: '/notes/math/optimization_theory/',
           children: chapters('/notes/math/optimization_theory', [
-            'lec1 · 仿射与凸性',
-            'lec2',
-            'lec3',
-            'lec4',
-            'lec5',
-            'lec6',
-            'lec7',
-            'lec8',
+            '第 1 讲 · 仿射与凸性',
+            '第 2 讲 · 仅标题',
+            '第 3 讲 · 二阶条件',
+            '第 4 讲 · 保持凸性的操作',
+            '第 5 讲 · 拟凸函数',
+            '第 6 讲 · 仅标题',
+            '第 7 讲 · 多目标优化与对偶理论',
+            '第 8 讲 · Slater 条件',
           ]),
         },
       ],
@@ -101,6 +104,18 @@ export const notesConfig = {
     },
   ] satisfies NoteNavItem[],
 } as const;
+
+const segmenter = new Intl.Segmenter('zh-CN', { granularity: 'word' });
+export function noteSearchTerms(body: string) {
+  // The browser can split a name that the indexer treats as a single word.
+  // Also index the browser's spelling so the query can match either form.
+  return notesConfig.searchAliases
+    .filter((group) => group.some((term) => body.includes(term)))
+    .flatMap((group) => group.map((term) =>
+      Array.from(segmenter.segment(term), ({ segment }) => segment).join(' '),
+    ))
+    .join(' ');
+}
 
 export function flattenNotesNavigation(items: readonly NoteNavItem[] = notesConfig.navigation): NoteNavItem[] {
   return items.flatMap((item) => [item, ...flattenNotesNavigation(item.children ?? [])]);

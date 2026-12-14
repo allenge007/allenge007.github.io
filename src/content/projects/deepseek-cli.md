@@ -38,7 +38,7 @@ imageAlt:
   en: Theme-aware terminal view built from the actual DeepSeek CLI help output
 links:
   - label: { zh: GitHub 仓库, en: GitHub repository }
-    url: https://github.com/allenge007/deepseek_commandline_tool
+    url: https://github.com/allenge007/DeepSeekCLI
 ---
 
 ## 为什么不是另一个聊天页面

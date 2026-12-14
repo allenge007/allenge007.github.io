@@ -1,15 +1,7 @@
 # Allenge Notes
 
-这里保留我在数学、计算机系统与人工智能课程中的长期学习记录。Notes 与根站现已统一由 Astro 构建，同时保留原有的 admonition、折叠块、tabs、KaTeX、Mermaid 和代码块体验。
-
-[← 返回个人主页](https://www.allenge.me/){ .md-button .md-button--primary }
+我在中山大学上课时整理的笔记。这里收着傅里叶变换的推导、最优化理论的课堂记录，也有操作系统和人工智能的复习提纲。
 
 ## 内容索引
 
-- [数学](math/index.md)：最优化理论、信号与系统。
-- [计算机科学](cs/index.md)：操作系统、人工智能。
-- [Notes 搜索](/notes/search/)只检索课程笔记；根站的[统一搜索](https://www.allenge.me/search/)同时覆盖文章、项目与 Notes。
-
-!!! note "迁移说明"
-
-    Notes 保持原有 Markdown 与目录结构，不批量改写正文。旧的 `/math/...` 与 `/cs/...` 链接会静态跳转到这里对应的 `/notes/...` 页面。
+可以按课程浏览，也可以[搜索笔记](/notes/search/)，直接找到某个公式、算法或章节。
