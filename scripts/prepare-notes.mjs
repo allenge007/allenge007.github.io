@@ -101,10 +101,21 @@ function sourceDescription(body, fallback) {
   return (cleaned || `${fallback}课程笔记。`).slice(0, 180);
 }
 
+const previewDates = process.env.ALLENGE_PREVIEW_NOTE_DATES
+  ? JSON.parse(process.env.ALLENGE_PREVIEW_NOTE_DATES) : null;
 function gitUpdated(relativePath) {
+  const source = `src/content/notes/${relativePath}`;
+  if (previewDates) {
+    if (!Object.hasOwn(previewDates, source)) throw new Error('Missing preview date for ' + source);
+    const date = previewDates[source];
+    if (date !== null && (typeof date !== 'string' || !Number.isFinite(Date.parse(date)))) {
+      throw new Error('Invalid preview date for ' + source);
+    }
+    return date ?? undefined;
+  }
   try {
     return execFileSync('git', [
-      'log', '--follow', '--diff-filter=M', '-1', '--format=%cI', '--', `src/content/notes/${relativePath}`,
+      'log', '--follow', '--diff-filter=M', '-1', '--format=%cI', '--', source,
     ], {
       cwd: root,
       encoding: 'utf8',

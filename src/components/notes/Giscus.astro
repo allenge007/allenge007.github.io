@@ -1,9 +1,9 @@
 ---
-interface Props { pathname: string }
-const { pathname } = Astro.props;
+interface Props { pathname: string; label: string }
+const { pathname, label } = Astro.props;
 ---
 
-<section class="notes-comments" aria-label="评论" data-pagefind-ignore>
+<section class="notes-comments" aria-label={label} data-pagefind-ignore>
   <div class="giscus" data-giscus-host data-giscus-pathname={pathname}></div>
 </section>
 

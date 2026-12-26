@@ -48,6 +48,10 @@ const sourceUrl = `https://github.com/${notesConfig.repository}/blob/${notesConf
 const editUrl = `https://github.com/${notesConfig.repository}/edit/${notesConfig.branch}/${entry.data.sourcePath}`;
 const updated = entry.data.updated?.toLocaleDateString(en ? 'en-US' : 'zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 const isHome = pathname === '/notes/';
+// The English guide owns the page title. Preserve the rendered source and its heading IDs.
+const sourceBody = en && !isHome && hasH1
+  ? (await Astro.slots.render('default')).replace(/<(\/?)h1(?=[\s>])/g, '<$1h2')
+  : undefined;
 const recent = entries
   .filter((item) => !item.data.noindex && item.data.updated && item.data.route !== pathname)
   .sort((a, b) => Number(b.data.updated) - Number(a.data.updated))
@@ -129,7 +133,7 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
           {en && isHome ? <section lang="en">
             <h2 id="内容索引">Browse by course</h2>
             <p>Choose a chapter below or <a href="/en/notes/search/">search the notes</a> for a formula or algorithm.</p>
-          </section> : <slot />}
+          </section> : sourceBody ? <Fragment set:html={sourceBody} /> : <slot />}
         </div>
 
         {isHome && (
@@ -173,7 +177,7 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
         </nav>
       )}
 
-      {entry.data.comments && <Giscus pathname={pathname} />}
+      {entry.data.comments && <Giscus pathname={pathname} label={en ? 'Comments' : '评论'} />}
     </div>
 
     <aside class="notes-toc" data-pagefind-ignore aria-label={en ? 'On this page' : '本页目录'}>
@@ -198,6 +202,7 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
 
   <style>
     .guide { color: var(--ink-soft); margin-block: 1em; }
+    :global(html[lang="en"]) .notes-prose > :global(h2:first-child) { margin-top: 0; }
     .guide small { display: block; color: var(--muted); }
     .guide-list { list-style: none; padding: 0; margin-bottom: 2rem; }
     .guide-list li { padding-block: .7rem; border-bottom: 1px solid var(--line); }

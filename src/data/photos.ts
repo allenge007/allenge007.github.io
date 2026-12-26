@@ -17,7 +17,7 @@ export interface PhotoManifestItem {
 }
 
 export const campusSettings = {
-  mode: 'fixed',
+  mode: 'daily',
   fixed: 'coral',
   candidates: ['coral', 'blue', 'gold'],
 } satisfies { mode: 'fixed' | 'daily'; fixed: string; candidates: string[] };

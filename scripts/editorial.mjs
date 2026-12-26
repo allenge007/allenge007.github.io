@@ -26,11 +26,15 @@ function keys(value, names) {
     Object.keys(value).sort().join('|') === names.split(' ').sort().join('|') &&
     names.split(' ').every(name => Object.hasOwn(value, name)), 'Unexpected fields');
 }
+// A slash between words or on its own is punctuation. A rooted path can
+// start after punctuation too, including inside Chinese parentheses.
+const localPath = /(?:^|[^\p{L}\p{N}_])(?:\/(?=\S)|(?:~|\.\.?)\/)|[a-z]:[\\/]|\\\\/iu;
 function pair(value, length = 220) {
   keys(value, 'zh en');
   for (const text of [value.zh, value.en]) {
     requireThat(typeof text === 'string' && text.trim() && text.length <= length &&
-      !/[<>\x00-\x09\x0b-\x1f\u202a-\u202e\u2066-\u2069]|(?:https?|file|data|javascript):|(?:^|\s)(?:\/|~\/|\.\.\/)/iu.test(text),
+      !/[<>\x00-\x09\x0b-\x1f\u202a-\u202e\u2066-\u2069]|(?:https?|file|data|javascript):/iu.test(text) &&
+      !localPath.test(text),
     'Expected plain bilingual text without links or paths');
   }
 }
@@ -148,14 +152,21 @@ async function main([command, name, token, ...extra]) {
       mkdirSync(dirname(join(stage, path)), { recursive: true });
       writeFileSync(join(stage, path), bytes, { flag: 'wx' });
     };
+    const noteDates = {};
     for (const path of tracked) {
       if (!/^(src\/|scripts\/|tests\/fixtures\/|public\/|docs\/CNAME$|[^/]+\.(ts|json)$)/.test(path) ||
           /\/(drafts?|private|pending)\//i.test(path)) continue;
       put(path, regular(join(root, path)));
+      // Match prepare-notes' last modification rule at the exact reviewed commit.
+      // No repository handles or source paths supplied by the entry cross into the build.
+      if (path.startsWith('src/content/notes/') && path.endsWith('.md')) {
+        noteDates[path] = git('--literal-pathspecs', 'log', '--follow', '--diff-filter=M', '-1', '--format=%cI', head, '--', path) || null;
+      }
     }
     for (const [path, bytes] of files) put(path, bytes);
     execFileSync('npm', ['run','verify'], { cwd: stage, stdio: 'inherit',
-      env: { ...process.env, npm_config_offline: 'true', ASTRO_TELEMETRY_DISABLED: '1' } });
+      env: { ...process.env, npm_config_offline: 'true', ASTRO_TELEMETRY_DISABLED: '1',
+        ALLENGE_PREVIEW_NOTE_DATES: JSON.stringify(noteDates) } });
   }
   directory(stage);
   for (const [path, bytes] of files) requireThat(regular(join(stage, path)).equals(bytes), 'Staged content changed');

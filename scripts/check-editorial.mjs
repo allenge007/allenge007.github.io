@@ -18,6 +18,11 @@ assert.ok(bytes && !(await sharp(bytes).metadata()).exif);
 const files = await prepare(essay);
 assert.equal(files.size, 2);
 assert.equal((await prepare(progress, undefined, projects)).size, 1);
+await prepare({ ...essay, body: { zh: '2025 / 2026 学年', en: 'Input/output and A / B' } });
+for (const path of ['(/Users/example/note)', '（/tmp/photo）', '(~/draft)', '../note',
+  'C:\\Users\\example\\note', 'D:/notes/test', '\\\\server\\share', 'https://example.org/']) {
+  await assert.rejects(prepare({ ...essay, body: { ...text, zh: path } }));
+}
 for (const invalid of [
   { ...essay, id: '../test' }, { ...essay, date: '2026-02-30' }, { ...essay, draft: true },
   { ...essay, body: { ...text, en: '<script>alert(1)</script>' } },
@@ -50,6 +55,13 @@ for (const file of await readdir('dist/_assets')) {
   if (!/\.(webp|avif)$/i.test(file)) continue;
   const meta = await sharp('dist/_assets/' + file).metadata();
   assert.ok(!meta.exif && !meta.xmp && !meta.iptc, 'Metadata in ' + file);
+}
+const catalog = JSON.parse(await readFile('dist/search/catalog.json', 'utf8'));
+for (const { url, kind } of catalog.en) {
+  if (kind !== 'note') continue;
+  const page = await readFile('dist' + url + 'index.html', 'utf8');
+  assert.equal(page.match(/<h1\b/g)?.length, 1, url);
+  if (page.includes('class="notes-comments"')) assert.match(page, /class="notes-comments" aria-label="Comments"/);
 }
 for (const prefix of ['', 'en/']) {
   const home = await readFile('dist/' + prefix + 'index.html', 'utf8');
