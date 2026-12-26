@@ -82,7 +82,7 @@ const isActive = (href: string) => {
         if (visible && scene.id) id = scene.id;
         else {
           const headings = [...document.querySelectorAll<HTMLElement>(
-            '.project-report h2[id], .blog-post .prose h2[id], [data-notes-prose] :is(h2,h3,h4)[id], .scene.chapter[id], #case, #writing, #notes'
+            '.project-report h2[id], .blog-post .prose h2[id], [data-notes-prose] :is(h2,h3,h4)[id], .scene.chapter[id], .story-home:not([data-enhanced]) .scene[id], #case, #writing, #notes'
           )];
           id = headings.filter(node => node.getBoundingClientRect().top <= innerHeight * .45).at(-1)?.id ?? '';
         }
