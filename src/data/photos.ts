@@ -22,7 +22,16 @@ export const campusSettings = {
   candidates: ['coral', 'blue', 'gold'],
 } satisfies { mode: 'fixed' | 'daily'; fixed: string; candidates: string[] };
 
+type Addition = Pick<PhotoManifestItem, 'caption' | 'alt'>;
+const additions = import.meta.glob<Addition>('./album/*.json', { eager: true, import: 'default' });
+const images = import.meta.glob<ImageMetadata>('../assets/photos/album/*.webp', { eager: true, import: 'default' });
+
 export const photos: PhotoManifestItem[] = [
+  ...Object.keys(additions).sort().reverse().map(file => {
+    const src = images[file.replace('./album/', '../assets/photos/album/').replace(/\.json$/, '.webp')];
+    if (!src) throw new Error('Missing album photo for ' + file);
+    return { ...additions[file], src };
+  }),
   {
     src: campusCatCloseup,
     alt: { zh: '桌边凑近镜头的狸花猫', en: 'A tabby cat leaning close to the camera at a desk' },

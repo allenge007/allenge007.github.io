@@ -2,7 +2,11 @@ import type { LocalizedText } from '../../site.config';
 
 // Hand-picked entries, newest first. Dates refer to the note or public change.
 // Keep this static so the homepage never needs a GitHub token or live API.
-export const updates: { date: string; text: LocalizedText; href: string }[] = [
+type Update = { date: string; text: LocalizedText; href: string };
+const additions = import.meta.glob<Update>('./progress/*.json', { eager: true, import: 'default' });
+
+export const updates: Update[] = [
+  ...Object.values(additions),
   {
     date: '2026-12-14',
     text: {
@@ -43,4 +47,4 @@ export const updates: { date: string; text: LocalizedText; href: string }[] = [
     },
     href: 'https://github.com/allenge007/vlsi-placement-optimizer',
   },
-];
+].sort((a, b) => b.date.localeCompare(a.date));

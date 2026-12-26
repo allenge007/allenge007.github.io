@@ -1,5 +1,5 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", ".notes-generated", "docs/.generated", "docs/javascripts/generated"]
+  "exclude": ["tmp", "dist", ".notes-generated", "docs/.generated", "docs/javascripts/generated"]
 }
