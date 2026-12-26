@@ -46,6 +46,10 @@ for (const locale of ['zh', 'en']) {
   assert.ok(suggestions(entries, 'note').every((row) => row.kind === 'note'));
   assert.ok(suggestions(entries, 'all').some((row) => row.kind === 'project'));
 
+  assert.deepEqual(withFragments(entries, [], [
+    { url: fft, excerpt: '<mark>zzz</mark>', content: 'A short variable zzz' },
+  ], 'all', 'zzzzqxsnoresult82477'), []);
+
   const relevant = {
     url: infra,
     excerpt: '<mark>Horon</mark>',

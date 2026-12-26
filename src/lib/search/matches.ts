@@ -76,7 +76,8 @@ export function withFragments(
   const entries = new Map(catalog.map((entry) => [key(entry.url), entry]));
   const matches = new Map<string, Match>(quick.map((entry) => [key(entry.url), entry]));
   const term = normalize(query);
-  const phrase = /^[\p{Script=Han}]{2,}$/u.test(query.trim());
+  // Pagefind may return a document for a short prefix of an unknown identifier.
+  const phrase = /^(?:[\p{Script=Han}]{2,}|[a-z\d_-]{3,})$/iu.test(query.trim());
   const used = new Set<string>();
   // A merged index may return both translations. Prefer the fragment from
   // the exact page we will open, while retaining the original search order.
