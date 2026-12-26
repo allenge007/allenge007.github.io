@@ -4,8 +4,8 @@ title:
   zh: IDAgent：构想—数据集双向发现
   en: "IDAgent: Bidirectional Idea–Dataset Discovery"
 summary:
-  zh: 我们围绕共享的 Idea–Dataset 科研记忆，同时实现从研究想法检索数据集，以及从数据集检索先例并生成研究构思的两条路径。
-  en: We build a shared Idea–Dataset research memory for both idea-to-dataset retrieval and dataset-grounded research ideation.
+  zh: 我们从论文里整理出研究想法和数据集之间的对应关系，用来给一个想法找合适的数据集，也试着从已有的数据集出发找研究思路。
+  en: We paired research ideas with the datasets used in published papers. We used those pairs to find data for an idea and tried going the other way, looking for new questions to ask of a dataset.
 problem:
   zh: 研究想法描述目标、假设与方法，数据集描述字段、模态与经验边界；两者不是同一种文本，关键词和通用相似度很难判断“这个数据集是否真的支撑这个想法”。
   en: Ideas describe goals and hypotheses while datasets describe fields, modalities, and empirical boundaries; keyword search cannot reliably align the two.
@@ -119,4 +119,4 @@ ID-SBERT 使用共享参数的双编码器，把研究想法与复合数据集�
 
 但仓库没有原始训练 CSV、逐条生成响应和 Judge 记录，因此目前不能从零重训检索器或重新计算生成均值。论文提到的“抽样 400 个簇、78.5% 为高置信等价簇”也无法由现有归档再次复核：提供的 400 行样本中 `manual_label` 和 `manual_notes` 为空。我们会把它保留为论文阶段的启发式审计结果，而不是本次复现重新确认的事实。
 
-当前项目没有 Web/Gradio/Streamlit Demo；已验证的是共享科研记忆上的检索与检索增强生成模块。下一阶段才会把 Controller、任务路由、多轮澄清、工具调用和用户反馈接成可交互原型，并用真实科研任务评价端到端效用。
+当前项目没有 Web、Gradio 或 Streamlit 演示。图表展示的是检索和检索增强生成两个模块。Controller、任务路由、多轮澄清、工具调用和用户反馈还需要接起来做端到端评估。

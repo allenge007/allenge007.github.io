@@ -4,8 +4,8 @@ title:
   zh: DeepSeek CLI：终端里的流式会话
   en: "DeepSeek CLI: Streaming Conversations in the Terminal"
 summary:
-  zh: 我把 DeepSeek 的单次问答、多轮历史、System Prompt、R1 推理流和 stdin 管道整合成一个 Rust 命令行工具，并对当前实现做了独立边界审计。
-  en: I combine one-shot prompts, local conversation history, system prompts, R1 reasoning streams, and Unix pipes in a Rust CLI, with an explicit audit of its current boundaries.
+  zh: 我用 Rust 写了个命令行工具。把 git diff 的输出通过管道传给 DeepSeek，回答就一段段显示在终端里。
+  en: I wrote a command-line tool in Rust. I can pipe the output of git diff to DeepSeek and read the reply as it arrives in my terminal.
 problem:
   zh: 代码、日志和 Git diff 本来就产生在 shell 中；如果每次都复制到网页聊天，再把回答粘贴回来，模型就无法自然嵌入现有终端工作流。
   en: Code, logs, and diffs already live in the shell; repeatedly copying them into a web chat breaks the natural command-line workflow.
@@ -20,8 +20,8 @@ role:
   zh: 个人项目 · Rust 实现与审计
   en: Personal project · Rust implementation and audit
 status:
-  zh: 可用原型 · 工程边界已审计
-  en: Usable prototype · engineering boundaries audited
+  zh: 可用原型 · 仓库还没有自动化测试
+  en: Working prototype · no automated tests in the repository
 stack: [Rust, Tokio, Reqwest, clap, Serde, TOML, rust-i18n]
 metrics:
   - value: "5.7 MiB"
@@ -90,7 +90,7 @@ Options:
 
 这次审计也找出了文档与二进制的差异：README 写了 `-V` 程序版本参数，但实际不存在；裸 `--version` 是模型别名参数并要求一个值。温度文档声称范围是 0–2，但解析器没有范围校验；除了精确的 `r1`，其余别名都会回退为 `deepseek-chat`。
 
-`new` 的含义是“不加载旧历史”，不是清空整个 histories 目录；管道输入仍必须同时提供 query。这些细节会在下一轮同步回用户文档。
+`new` 从空上下文开始，旧文件还在。即使通过管道输入，也得给一句 query。
 
 ## 流式输出与 R1 reasoning
 
@@ -114,10 +114,10 @@ Options:
 
 `cargo build --release --locked` 与 `cargo test --locked` 都能完成，但后者运行的是 **0 个仓库测试**。`cargo fmt --check` 尚未通过；严格 Clippy 在原源码中报告约 15 条 lint，主要是冗余导入/匹配/借用和动态 `expect`。
 
-这些结果不是为了否定一个能用的小工具，而是把“个人可用”到“可放心复用”的距离写清楚。下一阶段会先把审计测试正式纳入仓库，再处理 SSE、历史与配置安全，最后实现已经写好设计的 endpoint/model 解耦。
+当时用于检查边界的三个临时测试还没进仓库。
 
 ## 已经设计，但尚未实现
 
 仓库中的可配置 endpoint 方案目前仍是设计稿。`base_url`、`default_model`、`-m/--model`、V4 模型别名、解析优先级和第三方网关验证都没有进入当前源码。
 
-这个项目已经证明 LLM 可以成为 Unix 管道的一段，也可以在终端里保留连续的研究与编码上下文。接下来我不会继续堆命令数量，而会先补齐 framing、错误模型、测试和凭据安全，再把固定 DeepSeek endpoint 抽象成真正可验证的 Chat Completions 客户端。
+流式消息拆包、出错后的处理、测试和本地数据保护，都是这个原型还没解决好的问题。

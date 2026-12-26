@@ -85,8 +85,8 @@ export const profileContent = {
   hero: {
     greeting: { zh: '你好，我是', en: 'Hello, I’m' },
     intro: {
-      zh: '我在中山大学读计算机科学。\n这里记录我做的项目和在广州的日常。',
-      en: 'I study computer science at Sun Yat-sen University. This is where I share my projects and write about life in Guangzhou.',
+      zh: '我在中山大学读计算机。',
+      en: 'I study computer science at Sun Yat‑sen University.',
     },
   },
   research: [

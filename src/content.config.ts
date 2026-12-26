@@ -30,7 +30,8 @@ const projects = defineCollection({
       problem: localized,
       work: localized,
       outcome: localized,
-      date: z.string(),
+      date: z.string().default(''),
+      readLabel: localized.optional(),
       role: localized,
       status: localized,
       stack: z.array(z.string()),
@@ -96,4 +97,8 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { projects, posts, notes };
+const reports = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/reports' }),
+});
+
+export const collections = { projects, reports, posts, notes };

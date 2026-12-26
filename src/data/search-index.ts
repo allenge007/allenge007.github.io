@@ -8,7 +8,7 @@ type NoteEntry = CollectionEntry<'notes'>;
 
 const projectAliases: Record<string, string[]> = {
   'ai-infra': [
-    'Horon',
+    'Codex', 'Antigravity', 'Horon',
     'Memory Hub',
     '情境记忆',
     'Hefu',
@@ -18,6 +18,7 @@ const projectAliases: Record<string, string[]> = {
     '显存',
     '排队',
   ],
+  mathsolver: ['Lean', '证明', '数学题', '数学', 'proof', 'formalization', 'math'],
   'protein-studio': ['科研工作台', 'research workspace', '时间轴', '蛋白质'],
   'deepseek-cli': ['DeepSeek', 'CLI', '命令行', 'R1', 'reasoning', 'SSE'],
   foodflow: ['recommendation', '推荐', 'Top-K', 'dispatch', '仿真'],

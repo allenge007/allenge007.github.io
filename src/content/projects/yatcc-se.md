@@ -4,8 +4,8 @@ title:
   zh: YatCC-SE：课程云开发平台
   en: "YatCC-SE: Cloud Development for Computing Labs"
 summary:
-  zh: 我们把计算机实验课需要的浏览器 IDE、学生隔离、时间配额和集群调度组织成一套多用户云开发平台原型，并如实保留任务系统、存储配额与生产部署的阶段性边界。
-  en: We combine browser IDEs, student isolation, time quotas, and cluster scheduling into a multi-user cloud development platform prototype, while documenting unfinished coursework, storage-quota, and production work.
+  zh: 我们做了个实验课用的原型，学生在浏览器里打开自己的代码空间，管理端可以调整每个人的使用时长。任务管理还没做完。
+  en: We built a prototype for lab classes. Students could open their own coding environments in a browser, and staff could adjust each student’s time allowance. We didn’t finish the task management feature.
 problem:
   zh: 实验课程既需要让每位学生快速得到一致的开发环境，也需要教师统一管理配额、作业、空间状态和集群资源；只提供一台共享服务器很难兼顾隔离与运维。
   en: Computing labs need reproducible per-student environments and centralized management of quotas, assignments, spaces, and cluster resources.
@@ -45,7 +45,7 @@ links:
 
 计算机实验课经常把大量时间花在环境差异上：编译器版本不一致、依赖安装失败、共享服务器权限互相影响。教师端又需要知道每个学生的空间是否运行、还剩多少时间配额、作业是否提交，以及集群资源是否足够。
 
-我们把这些需求收敛为 YatCC-SE：学生通过浏览器登录自己的 code-server 环境，管理端统一创建账户、调整时间配额并批量控制代码空间；底层用 Redis 保存核心状态，用异步工作进程驱动容器生命周期，再把集群操作交给 Mock 或 Kubernetes 适配器。任务管理目前只有界面骨架，不能把规划能力写成已经交付的功能。
+学生在浏览器里登录自己的 code-server 环境。管理端统一创建账户、调整时间配额、批量控制代码空间。Redis 保存核心状态，异步工作进程负责容器的生命周期，集群操作交给 Mock 或 Kubernetes 适配器。任务管理当时只画出了界面框架。
 
 ## 学生、教师与集群是三个不同的操作面
 
@@ -66,7 +66,7 @@ Kubernetes 适配器负责 Deployment、Service、日志、端口转发、暂停
 
 `asyncio` 工作进程承担异步创建、启动、停止与监控，避免一次较慢的集群操作阻塞整个 Web 请求。Redis 则让学生服务、管理服务和后台脚本共享同一份账户、配额与生命周期状态。
 
-## 真实复现的学生端 Demo
+## 学生端的模拟登录
 
 页面截图来自仓库当前学生端的 Vite + MSW 开发模式。我们实际完成模拟登录，读取个人资料和代码空间状态，并切换原生浅色/深色主题。Hero 图会跟随本站的手动主题按钮即时切换，而不是只读取操作系统偏好。
 
@@ -74,7 +74,7 @@ Kubernetes 适配器负责 Deployment、Service、日志、端口转发、暂停
 
 浏览器核验也暴露了几个不会阻塞页面、但值得修复的 Vue warning：`hideAfter`、`strokeWidth` 与 `width` 以字符串传入，而 Element Plus 期望 Number。这类问题会被保留在工程清单里，而不是因为 Demo 能打开就忽略。
 
-## 从构建到接口的独立复现
+## 当时的构建和接口测试
 
 | 检查项 | 结果 | 我们从中确认的事实 |
 | --- | ---: | --- |
@@ -104,4 +104,4 @@ Kubernetes 适配器负责 Deployment、Service、日志、端口转发、暂停
 
 <div class="project-callout"><strong>阶段定位</strong>我们已经把学生代码空间、管理操作、状态层和集群适配连成可以演示的核心路径；在完成监控、配额一致性、权限审计、HTTPS 与真实课程压力测试之前，不把它描述为已经投入教学的生产平台。</div>
 
-下一阶段会优先补齐 keepalive 与配额原子性、任务提交/评分闭环、真实 Redis/Kubernetes 集成测试和故障恢复演练，同时修复前端类型 warning，并记录从点击启动到空间可用的端到端延迟。
+要用到课程里，还有几件事没做完，包括保活和配额更新、任务提交和评分、真实 Redis 与 Kubernetes 集成测试、故障恢复演练、前端类型警告处理和启动延迟记录。

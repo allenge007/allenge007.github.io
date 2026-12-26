@@ -2,15 +2,16 @@
 slug: ai-infra
 title: { zh: AI Infra, en: AI Infra }
 summary:
-  zh: 换一个 AI 助手，能从上次停下的地方继续吗？我把常用的助手接入同一套服务，让它们共用项目记忆、笔记和算力。
-  en: Switching AI assistants meant explaining my project all over again. Now they share memory, notes and compute services, so one can pick up where another left off.
-focus: { zh: 个人 AI 基础设施, en: Personal AI infrastructure }
+  zh: 以前我把项目资料都放在 Codex 里。后来想换个模型试试，打开 Antigravity，刚跟 Codex 讲过的事又得从头讲一遍。
+  en: I used to keep all my project notes in Codex. Then I opened Antigravity to try a different model and had to explain the whole project all over again.
+focus: { zh: 项目笔记, en: Project notes }
 introduction:
-  zh: 比如，显存还有空余，任务却在排队。助手可以通过 Memory Hub 里的 Horon 找回上次的排查记录，去 Hefu 读原文，再向 Compute Hub 核对当前的资源。
-  en: Why is a job waiting when GPU memory is free? Horon in Memory Hub can recall a similar case. Hefu has the original note, and Compute Hub shows current capacity.
+  zh: 我就把项目笔记单独存了起来。换了工具，新的助手也能翻到原文。我还希望它记得我习惯怎么做，尤其是哪些办法已经试过，为什么没走通。
+  en: I keep my notes separately now, so a new assistant can look them up. I’d like it to remember how I work, too. Especially what I’ve already tried and why it didn’t work.
+readLabel: { zh: 换个助手，哪些事能接着做, en: What carries over when I switch tools }
 problem:
-  zh: 我希望换一个 AI 助手之后，仍然能查到上次做决定的理由。为此，我搭建了三项服务。Memory Hub 找回相关经验，Hefu 保存原始笔记，Compute Hub 提供当前的算力状态。
-  en: I wanted to switch assistants and still find the reasoning behind earlier decisions. I connected three services. Memory Hub recalls relevant experience, Hefu holds the original notes and Compute Hub reports the state of computing resources.
+  zh: 从 Codex 换到 Antigravity，我又得从头讲一遍项目。我把笔记存成 Markdown 文件，放在本机的 Hefu 里。平时可以直接打开改。Memory Hub 里只留一条简短的记录，写明碰到什么情况该翻这篇笔记，再附上原文的链接。
+  en: Moving from Codex to Antigravity meant explaining my project all over again. Now I keep Markdown files in Hefu on my computer. I can edit them directly. A short entry in Memory Hub says when to read each note and links to the original.
 work:
   zh: 经验按使用情境建立索引，笔记独立保存为 Markdown，资源状态按需查询。
   en: Contextual cues index past experience, Markdown holds the evidence, and resource state is checked on demand.
@@ -22,7 +23,7 @@ role: { zh: 个人基础设施设计与开发, en: Personal infrastructure }
 status: { zh: 日常使用中, en: In daily use }
 stack: [Horon, Hefu, Python, Rust, SQLite, Markdown, MCP]
 featured: true
-order: 2
+order: 1
 illustration: network
 caseStudy: infra
 shareImage: /social/ai-infra.png
@@ -31,7 +32,7 @@ links:
     url: https://github.com/Dataojitori/horon
 chapters:
   - visual: recall
-    heading: { zh: 用遇到的问题找回经验, en: Finding a note by its symptoms }
+    heading: { zh: 用遇到的问题找回经验, en: Finding a note by describing the problem }
     body:
       zh: 我在 Memory Hub 里用 Horon 管理短记忆。写下一条结论时，我还会写明“遇到什么情况该想起它”。以后只要描述当下的现象，就有机会找到相关条目，不必记住原来的文件名。
       en: I use Horon in Memory Hub to store brief notes. Each one includes a description of when it would be useful. That lets an assistant search by the problem at hand, even if I have forgotten the filename.

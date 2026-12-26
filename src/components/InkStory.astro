@@ -58,13 +58,13 @@ const items = projects.map(({ data }) => ({
         {detail ? <>
           <p class="tools" data-pagefind-ignore>{project.stack.join(' · ')}</p>
           <nav class="jump" data-pagefind-ignore aria-label={zh ? '项目内容' : 'On this page'}>
-            <a class="text-link" href="#case">{zh ? '案例演示' : 'Case study'}<Icon name="down" size={16}/></a>
+            <a class="text-link" href="#case">{zh ? '界面示意' : 'Interface example'}<Icon name="down" size={16}/></a>
             {project.links.map(link => <a class="text-link" href={link.url}>{link.label[locale]}<Icon name="out" size={16}/></a>)}
           </nav>
         </> : <>
           {project.introduction && <p class="proposition">{project.introduction[locale]}</p>}
-          <a class="text-link read-project" href={project.url} aria-label={(zh ? '阅读项目 ' : 'Explore ') + project.title[locale]}>
-            {zh ? '查看项目' : 'Explore project'}<Icon name="right" size={20} />
+          <a class="text-link read-project" href={project.url} aria-label={project.display.name + ' · ' + (project.readLabel?.[locale] ?? (zh ? '查看项目' : 'Explore project'))}>
+            {project.readLabel?.[locale] ?? (zh ? '查看项目' : 'Explore project')}<Icon name="right" size={20} />
           </a>
         </>}
       </div>

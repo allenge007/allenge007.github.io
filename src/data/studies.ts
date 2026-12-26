@@ -22,8 +22,8 @@ export const studies: Record<string, Study> = {
       en: 'Is picking up another order on the way any faster?',
     },
     summary: {
-      zh: '在同一组午高峰模拟订单上，我们固定推荐策略，比较三种派单方式。骑手数量从 30 人增加到 120 人后，沿途插单的时间优势消失了。',
-      en: 'We compared three dispatch strategies under the same lunch rush simulation. Increasing the pool from 30 to 120 couriers eliminated the time advantage of adding a nearby stop.',
+      zh: '把模拟骑手数从 30 改成 120，看看三种派单方式的平均时间和超时率。两组数据的排序并不一样。',
+      en: 'Switch between 30 and 120 simulated couriers to compare mean times and timeout rates. The three strategies rank differently in each scenario.',
     },
   },
   idagent: {

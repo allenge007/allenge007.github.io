@@ -67,3 +67,20 @@ const isActive = (href: string) => {
     </div>
   </div>
 </header>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('.language-link');
+  if (link) {
+    const destination = link.pathname;
+    function syncLanguageLink() {
+      let id = location.hash.slice(1);
+      try { id = decodeURIComponent(id); } catch { /* Keep malformed fragments literal. */ }
+      const pairs = document.querySelector<HTMLElement>('[data-translations]')?.dataset.translations;
+      const translated = pairs && new Map<string, string>(JSON.parse(pairs)).get(id);
+      if (link) link.href = destination + (translated ? '#' + encodeURIComponent(translated) : location.hash);
+    }
+    syncLanguageLink();
+    window.addEventListener('hashchange', syncLanguageLink);
+    link.addEventListener('click', syncLanguageLink);
+  }
+</script>

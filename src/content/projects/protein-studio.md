@@ -2,27 +2,22 @@
 slug: protein-studio
 title: { zh: Protein Studio, en: Protein Studio }
 summary:
-  zh: 做蛋白质研究时，我要同时跟进七组任务。每天打开电脑，我最想知道的是，过去 24 小时里，哪一组有了新进展？
-  en: I track seven groups of tasks in my protein research. Each morning I want to know which made progress in the last 24 hours.
-focus: { zh: 科研工作台, en: Research workspace }
-introduction:
-  zh: 我做了一个工作台，把七组任务放在同一条时间轴上。沿着曲线往回看，能找到当时的记录，读到我写下的判断，以及后来修改它的理由。
-  en: My workspace puts all seven on one timeline. I can follow a curve back to the records, my original notes and the reasons I changed my mind.
+  zh: 当时想让 Agent 自动完成蛋白质设计。实际做起来，总在意想不到的地方卡住，效果不太理想。
+  en: I wanted an agent to automate protein design. It kept getting stuck in unexpected places, and the results were disappointing.
+focus: { zh: 以前的尝试, en: Looking back }
 problem:
-  zh: 在一项蛋白质研究中，我需要同时跟踪七组任务。每天打开工作台，我最先想知道哪里有了进展，然后才去看具体记录和当时写下的判断。
-  en: I follow seven groups of tasks in a protein research project. When I open the workspace, I want to see what has changed since yesterday, then check the records and notes behind it.
+  zh: 当时想让 Agent 自动完成蛋白质设计。实际做起来，总在意想不到的地方卡住，效果不太理想。这里留下的是当时做的界面原型。图里的七组任务和时间都是示意。
+  en: I wanted an agent to automate protein design. It kept getting stuck in unexpected places, and the results were disappointing. What follows is a look back at the interface prototype. The seven task groups and their timings are illustrative.
 work:
   zh: 统一时间范围，按对象归并历史记录，并保留笔记的修订过程。
   en: A shared time window, grouped histories and a revision log for research notes.
-outcome:
-  zh: 我把进展图、事件列表和审阅意见放在了一起。从总览进入一条记录，再退回列表，时间范围仍然保留。
-  en: The overview, event log and review history are linked. The selected time window survives a trip into the details and back.
+outcome: { zh: 自动化经常卡住，效果不理想。, en: The automation often stalled and fell short of what I hoped for. }
 role: { zh: 科研工具设计与开发, en: Research software }
 date: "2026"
-status: { zh: 持续开发, en: In development }
+status: { zh: 原型回顾, en: A look back at the prototype }
 stack: [TypeScript, React, Python, Horon]
-featured: true
-order: 1
+featured: false
+order: 3
 illustration: fold
 caseStudy: studio
 shareImage: /social/protein-studio.png
@@ -47,5 +42,5 @@ chapters:
     body:
       zh: 笔记里的结论会随着新记录改变。我把 Horon 的修订历史接进工作台，在审阅时把前后版本逐行对照。读者可以看到原来的判断、删掉的文字和后来补上的出处。
       en: Conclusions change as new records arrive. I connected Horon’s revision history to the workspace. A line-by-line comparison shows the original argument, what was removed and which source was added.
-    caption: { zh: 同一条笔记的两次修订示意。, en: An example revision to a note. }
+    caption: { zh: 一篇笔记的原稿和修订稿示意。, en: An earlier note and its revision. }
 ---

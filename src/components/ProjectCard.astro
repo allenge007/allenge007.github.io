@@ -2,19 +2,17 @@
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../../site.config';
 import Icon from './Icon.astro';
-import { studies } from '../data/studies';
 
 interface Props { project: CollectionEntry<'projects'>; locale: Locale }
 const { project: { data }, locale } = Astro.props;
 const href = (locale === 'en' ? '/en' : '') + '/projects/' + data.slug + '/';
-const study = studies[data.slug];
 ---
 <article class="project-row">
   <a href={href}>
     <span class="year">{data.date}</span>
     <div>
       <h3>{data.title[locale]}</h3>
-      <p>{study?.question[locale] ?? data.problem[locale]}</p>
+      <p>{data.summary[locale]}</p>
     </div>
     <span class="tools">{data.stack.slice(0,3).join('  ·  ')}</span>
     <Icon name="out" size={20} />

@@ -22,7 +22,7 @@ const tests = 'https://github.com/allenge007/protein-studio/blob/d3cab0be70a7da5
   <InkStory mode="detail" projects={[project]} locale={locale} />
   <section class="section shell example" id="case" aria-labelledby="case-title">
     <div>
-      <p class="section-kicker">{zh ? '案例演示' : 'Case study'}</p>
+      <p class="section-kicker">{zh ? '界面示意' : 'Interface example'}</p>
       {studio ? <>
         <h2 id="case-title">{zh ? '三个名字，一条记录' : 'Three names for one record'}</h2>
         <p>
@@ -33,7 +33,7 @@ const tests = 'https://github.com/allenge007/protein-studio/blob/d3cab0be70a7da5
           </>)}
           {zh ? '。只看最近 6 小时，列表里有一个名字。把时间范围拉到 72 小时，三个名字都出现了。' : '. The last six hours contain one of those names. Widen the window to 72 hours and all three appear.'}
         </p>
-        <p>{zh ? '如果按名字计数，扩大时间范围就像多出了两个结果。工作台把“出现几次”和“有几条独立记录”分开统计，保留每一次出现的时间和来源。' : 'Counting names would suggest two extra results. The workspace reports appearances and unique records separately, preserving the time and source of each appearance.'}</p>
+        <p>{zh ? '如果按名字计数，扩大时间范围就像多出了两个结果。当时的界面原型把“出现几次”和“有几条独立记录”分开统计，保留每一次出现的时间和来源。' : 'Counting names would suggest two extra results. The prototype reports appearances and unique records separately, preserving the time and source of each appearance.'}</p>
       </> : <>
         <h2 id="case-title">{zh ? '同样在排队，原因会变' : 'One symptom, two causes'}</h2>
         <p>{data.outcome[locale]}</p>
@@ -57,12 +57,13 @@ const tests = 'https://github.com/allenge007/protein-studio/blob/d3cab0be70a7da5
       {studio ? <>
         <p>{zh ? '如果设备状态请求超时，直接把数字清零，读者可能会误以为所有任务都停了。如果悄悄沿用旧数字，读者又会以为数据仍然是最新的。' : 'When a status request times out, showing zero can suggest that all jobs stopped. Quietly keeping the previous numbers can make stale data look current.'}</p>
         <p>{zh ? '我的做法是保留上一次成功读取的快照，在受影响的区域标出数据可能过期。即使其他区域刷新成功，或读者切到别页再回来，这条提醒也要保留到相应数据恢复。' : 'I keep the last successful snapshot and flag the affected area as stale. A successful refresh elsewhere or a trip to another view must not clear that warning.'}</p>
-        <p>{zh ? '我把这两种情况写进了界面测试。改动布局或数据请求时，可以单独检查这条提醒是否仍然可靠。' : 'I added interface tests for both cases. When the layout or data requests change, I can check that the warning still behaves correctly.'}</p>
+        <p>{zh ? '我把这两种情况写进了界面测试。测试能检查提醒是否还在。至于当初想做的自动化，实际用起来还是经常卡住。' : 'I added interface tests for both cases. They check whether the warning stays visible. The automation I had hoped for still got stuck often.'}</p>
         <div class="sources">
           <a class="text-link" href={tests+'#L840-L982'}>{zh ? '查看刷新失败测试' : 'See stale-state tests'}<Icon name="out" size={16}/></a>
           <a class="text-link" href={tests+'#L577-L812'}>{zh ? '查看时间范围测试' : 'See time-window tests'}<Icon name="out" size={16}/></a>
         </div>
       </> : <>
+        <p>{data.introduction?.[locale]}</p>
         <p>{zh ? '我把“哪些情况值得再查一次”写进短记忆，把推理过程和证据留给笔记。运行名额、设备状态这些随时会变的信息，每次都要重新查。' : 'I put the cue to investigate in a short memory and keep the reasoning and evidence in a note. Values like slot counts or device status change often enough to warrant a fresh check.'}</p>
         <h3>{zh ? '推荐可以帮忙找路' : 'A suggestion is a starting point'}</h3>
         <p>{zh ? 'Horon 会记录同一会话中条目的阅读顺序。如果我读完排队笔记后经常查租约，后者就可能被推荐出来。新项目没有足够的阅读历史时，这里可以是空的。' : 'Horon tracks the order in which notes are consulted in a session. If I often read about leases after queues, it can suggest the lease note next. A new project may have too little history to suggest anything.'}</p>
