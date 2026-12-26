@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" font-family="serif" font-size="20" fill="#18233a">
+  <rect width="560" height="360" fill="#f7f9fc" rx="8"/>
+  <circle cx="258" cy="180" r="140" stroke="#2858bc" stroke-width="2" fill="none"/>
+  <path d="M40 180H510M258 18V342" stroke="#536179"/>
+  <path d="M258 180L370 96M292 180A34 34 0 0 0 285.2 159.6" stroke="#018674" fill="none" stroke-width="2"/>
+  <path d="M370 180V96H258" stroke="#536179" stroke-dasharray="5 4" fill="none"/>
+  <circle cx="370" cy="96" r="5" fill="#018674"/>
+  <text x="374" y="84">(cos φ, sin φ)</text><text x="304" y="172">φ</text>
+  <text x="238" y="204">0</text><text x="402" y="203">1</text>
+  <text x="488" y="170">Re</text><text x="266" y="27">Im</text>
+</svg>
