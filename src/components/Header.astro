@@ -72,12 +72,24 @@ const isActive = (href: string) => {
   const link = document.querySelector<HTMLAnchorElement>('.language-link');
   if (link) {
     const destination = link.pathname;
-    function syncLanguageLink() {
+    function syncLanguageLink(event?: Event) {
       let id = location.hash.slice(1);
       try { id = decodeURIComponent(id); } catch { /* Keep malformed fragments literal. */ }
+      // A scrolled chapter can be reached without ever changing the URL.
+      if (event?.type === 'click' && !id && scrollY > 0) {
+        const scene = document.querySelector<HTMLElement>('.scene[data-current]');
+        const visible = scene && scene.getBoundingClientRect().bottom > 100;
+        if (visible && scene.id) id = scene.id;
+        else {
+          const headings = [...document.querySelectorAll<HTMLElement>(
+            '.project-report h2[id], .blog-post .prose h2[id], [data-notes-prose] :is(h2,h3,h4)[id], .scene.chapter[id], #case, #writing, #notes'
+          )];
+          id = headings.filter(node => node.getBoundingClientRect().top <= innerHeight * .45).at(-1)?.id ?? '';
+        }
+      }
       const pairs = document.querySelector<HTMLElement>('[data-translations]')?.dataset.translations;
       const translated = pairs && new Map<string, string>(JSON.parse(pairs)).get(id);
-      if (link) link.href = destination + (translated ? '#' + encodeURIComponent(translated) : location.hash);
+      if (link) link.href = destination + (id ? '#' + encodeURIComponent(translated || id) : '');
     }
     syncLanguageLink();
     window.addEventListener('hashchange', syncLanguageLink);

@@ -118,6 +118,10 @@ const items = projects.map(({ data }) => ({
   import { mountStory } from '../lib/ink/scroll';
   import { campusPhoto } from '../lib/campus';
   document.querySelectorAll<HTMLElement>('[data-story]').forEach(root => {
+    if (root.classList.contains('story-home') && ['#protein-studio', '#name-protein-studio'].includes(location.hash) &&
+        !root.querySelector('#protein-studio')) {
+      location.replace((document.documentElement.lang === 'en' ? '/en' : '') + '/projects/protein-studio/');
+    }
     campusPhoto(root);
     mountStory(root);
   });

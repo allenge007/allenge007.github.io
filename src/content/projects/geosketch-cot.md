@@ -37,6 +37,8 @@ imageAlt:
   en: Auxiliary constructions accepted by GeoSketch's geometric verifier
 ---
 
+<span id="问题不是能不能画线而是这条线是否提供新证据" aria-hidden="true"></span>
+
 ## 辅助线画对了，解题就更容易吗？
 
 我们开始 GeoSketch-CoT 时，并不满足于让模型在图片上多画几条线。真正困难的问题有两个：模型提出的构造是否在几何上成立，以及新生成的视觉状态是否真的为解题提供了额外证据。
@@ -84,6 +86,8 @@ Plus 的草图臂相对原图平均效用 **-0.395**，95% CI 为 **[-0.588, -0.
   <figcaption>固定推理预算，比较匹配文字、验证过的构造和换过端点的构造。</figcaption>
 </figure>
 
+<span id="两阶段协议通过确认但不能归功于草图" aria-hidden="true"></span>
+
 ## 两阶段答题，变化的不止是图
 
 我们把 238 个 eligible 样本固定拆为 146 个 dev 与 92 个一次性 confirm，并预先规定接受条件：平均效用增益至少 +0.15、95% CI 下界大于 0、Invalid 不超过 2%。选中的 `flash-two-pass-original-v1` 先进行长文本视觉分析，再用第二次调用把分析压缩成严格的 `AnswerDecision` JSON；金标准答案从不进入模型请求。
@@ -96,6 +100,8 @@ Plus 的草图臂相对原图平均效用 **-0.395**，95% CI 为 **[-0.588, -0.
 
 12 题的小样里，原图和加草图的单阶段总效用都是 8/36，两阶段都是 32/36。改成两次调用，分析长度和回答格式也变了，很难单独归因。Flash 确认集的中位延迟为 15.34 秒、P95 为 51.66 秒，Plus 分别为 21.72 秒和 111.49 秒。
 
+<span id="geolaux正确辅助图有信号自动构造仍未过线" aria-hidden="true"></span>
+
 ## GeoLaux 上的 18 组图
 
 在 18 组原图和官方辅助图里，保留相同文字再加官方图，效用平均相差 +0.222，区间下界为 0。自动选出的第一张图和同等预算的文字对照都是 38/54，换过端点的图为 34/54。样本很少，难下结论。
@@ -104,6 +110,8 @@ Plus 的草图臂相对原图平均效用 **-0.395**，95% CI 为 **[-0.588, -0.
   <img src="/project-media/geosketch/geolaux-construction-contact-sheet.png" alt="GeoLaux 自动构造人工复核面板" loading="lazy">
   <figcaption>GeoLaux 构造复核面板同时保留题目 ID、动作类型、执行结果与辅助线位置。大量失败集中在圆心、半径、弦、切线和圆周角语义，而不是 SVG 渲染。</figcaption>
 </figure>
+
+<span id="下一阶段" aria-hidden="true"></span>
 
 ## 还没弄清的事
 

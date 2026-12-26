@@ -66,6 +66,8 @@ Kubernetes 适配器负责 Deployment、Service、日志、端口转发、暂停
 
 `asyncio` 工作进程承担异步创建、启动、停止与监控，避免一次较慢的集群操作阻塞整个 Web 请求。Redis 则让学生服务、管理服务和后台脚本共享同一份账户、配额与生命周期状态。
 
+<span id="真实复现的学生端-demo" aria-hidden="true"></span>
+
 ## 学生端的模拟登录
 
 页面截图来自仓库当前学生端的 Vite + MSW 开发模式。我们实际完成模拟登录，读取个人资料和代码空间状态，并切换原生浅色/深色主题。Hero 图会跟随本站的手动主题按钮即时切换，而不是只读取操作系统偏好。
@@ -73,6 +75,8 @@ Kubernetes 适配器负责 Deployment、Service、日志、端口转发、暂停
 仪表盘同时展示空间是否运行、访问链接、隐藏密码和剩余时长，并提供启动、刷新与停止动作。独立构建中，学生端 `vue-tsc -b && vite build` 成功处理 **1486 个模块**，生成约 299 KB 的主 JavaScript bundle（gzip 约 107 KB）；管理端也通过类型检查与 Vite 构建，共处理 **1526 个模块**，主入口约 237 KB（gzip 约 87 KB）。
 
 浏览器核验也暴露了几个不会阻塞页面、但值得修复的 Vue warning：`hideAfter`、`strokeWidth` 与 `width` 以字符串传入，而 Element Plus 期望 Number。这类问题会被保留在工程清单里，而不是因为 Demo 能打开就忽略。
+
+<span id="从构建到接口的独立复现" aria-hidden="true"></span>
 
 ## 当时的构建和接口测试
 

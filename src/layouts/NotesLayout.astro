@@ -73,11 +73,11 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
       </button>
       <a href={prefix + '/notes/search/'}><Icon name="search" size={16}/> {labels.search}</a>
       <details class="notes-mobile-toc">
-        <summary>{visibleHeadings.length > 0 ? notesConfig.labels.onThisPage : notesConfig.labels.fontSize}</summary>
+        <summary>{visibleHeadings.length > 0 ? labels.onThisPage : labels.fontSize}</summary>
         <div class="notes-mobile-popover">
           {visibleHeadings.length > 0 && (
             <ol>
-              {visibleHeadings.map((heading) => <li class={`toc-depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+              {visibleHeadings.map((heading) => <li class={`toc-depth-${heading.depth}`}><a href={`#${heading.slug}`}>{en && isHome ? 'Browse by course' : heading.text}</a></li>)}
             </ol>
           )}
           <div class="notes-font-controls notes-font-controls-mobile" role="group" aria-label={labels.fontSize}>
@@ -119,14 +119,17 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
         <span hidden data-pagefind-filter={'lang:' + locale}>{locale}</span>
         <span hidden data-pagefind-meta="title">{title}</span>
         {searchTerms && <span hidden data-pagefind-weight="0.2">{searchTerms}</span>}
-        {(en || !hasH1) && <h1>{title}</h1>}
+        {(en || !hasH1) && <h1 id={en && isHome ? 'allenge-notes' : undefined}>{title}</h1>}
         {guide && <p class="guide">{guide[locale]} {en && !isHome && <small>Original notes in Chinese</small>}</p>}
         {trail.at(-1)?.children && <ul class="guide-list">
           {trail.at(-1)?.children?.map(child => <li><a href={child.href}>{child.title}</a>
             <span>{noteGuide(child.href.slice(prefix.length))[locale]}</span></li>)}
         </ul>}
         <div class="notes-prose" lang="zh-CN" data-notes-prose>
-          <slot />
+          {en && isHome ? <section lang="en">
+            <h2 id="内容索引">Browse by course</h2>
+            <p>Choose a chapter below or <a href="/en/notes/search/">search the notes</a> for a formula or algorithm.</p>
+          </section> : <slot />}
         </div>
 
         {isHome && (
@@ -178,7 +181,7 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
         <>
           <p>{labels.onThisPage}</p>
           <ol>
-            {visibleHeadings.map((heading) => <li class={`toc-depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+            {visibleHeadings.map((heading) => <li class={`toc-depth-${heading.depth}`}><a href={`#${heading.slug}`}>{en && isHome ? 'Browse by course' : heading.text}</a></li>)}
           </ol>
         </>
       )}
@@ -218,7 +221,7 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
           const anchor = document.createElement('a');
           anchor.className = 'heading-anchor';
           anchor.href = `#${heading.id}`;
-          anchor.setAttribute('aria-label', `链接到“${heading.textContent?.trim() || '本节'}”`);
+          anchor.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Link to ' + heading.textContent : `链接到“${heading.textContent?.trim() || '本节'}”`);
           anchor.textContent = '#';
           heading.append(anchor);
         }
@@ -227,6 +230,7 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
   </script>
 
   <script>
+    const english = document.documentElement.lang === 'en';
     const frame = document.querySelector<HTMLElement>('[data-notes-frame]');
     const sidebar = document.querySelector<HTMLElement>('[data-notes-sidebar]');
     const openButton = document.querySelector<HTMLButtonElement>('[data-notes-nav-open]');
@@ -302,12 +306,12 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
       const copy = document.createElement('button');
       copy.type = 'button';
       copy.className = 'note-code-copy';
-      copy.textContent = '复制';
-      copy.setAttribute('aria-label', '复制代码');
+      copy.textContent = english ? 'Copy' : '复制';
+      copy.setAttribute('aria-label', english ? 'Copy code' : '复制代码');
       copy.addEventListener('click', async () => {
         await navigator.clipboard.writeText(code.textContent || '');
-        copy.textContent = '已复制';
-        setTimeout(() => { copy.textContent = '复制'; }, 1600);
+        copy.textContent = english ? 'Copied' : '已复制';
+        setTimeout(() => { copy.textContent = english ? 'Copy' : '复制'; }, 1600);
       });
       shell.append(copy);
       if (metadata.lineStart) {

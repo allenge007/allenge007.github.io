@@ -298,6 +298,16 @@ function transformMarkdownLinks(body, relativePath) {
       return line;
     }
     if (inFence) return line;
+    // Keep the historical links, with self-contained illustrations in the notes.
+    if (relativePath === 'math/signals_and_systems/FFT.md') {
+      const source = line.match(/^!\[\]\((https:\/\/cdn\.luogu\.com\.cn\/upload\/image_hosting\/(bnq82t01|x8nezcch)\.png)\)$/);
+      if (source) {
+        const figure = source[2] === 'bnq82t01'
+          ? '![单位圆和幅角](/diagrams/unit-circle.svg)'
+          : '![八个下标的二进制翻转次序](/diagrams/fft-order.svg)';
+        return figure + '\n\n[查看原图（洛谷）](' + source[1] + ')';
+      }
+    }
     return line.replace(/(?<!!)\]\((?!https?:\/\/|\/|#)([^)\s]+\.md)(#[^)\s]+)?\)/g, (_match, target, hash = '') => {
       const resolved = posix.normalize(posix.join(posix.dirname(relativePath), target));
       return `](${routeFor(resolved)}${hash})`;

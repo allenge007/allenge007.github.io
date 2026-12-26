@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 354" font-family="monospace" font-size="16" fill="#18233a">
+  <rect width="580" height="354" fill="#f7f9fc" rx="8"/>
+  <text x="36" y="33">n</text><text x="480" y="33">reverse(n)</text>
+  <path d="M114 65H168L412 65H466" fill="none" stroke="#2858bc" stroke-width="2"/>
+  <text x="36" y="71">0 · 000</text><text x="480" y="71">000 · 0</text>
+  <path d="M114 101H168L412 209H466" fill="none" stroke="#018674" stroke-width="2"/>
+  <text x="36" y="107">1 · 001</text><text x="480" y="107">100 · 4</text>
+  <path d="M114 137H168L412 137H466" fill="none" stroke="#2858bc" stroke-width="2"/>
+  <text x="36" y="143">2 · 010</text><text x="480" y="143">010 · 2</text>
+  <path d="M114 173H168L412 281H466" fill="none" stroke="#018674" stroke-width="2"/>
+  <text x="36" y="179">3 · 011</text><text x="480" y="179">110 · 6</text>
+  <path d="M114 209H168L412 101H466" fill="none" stroke="#2858bc" stroke-width="2"/>
+  <text x="36" y="215">4 · 100</text><text x="480" y="215">001 · 1</text>
+  <path d="M114 245H168L412 245H466" fill="none" stroke="#018674" stroke-width="2"/>
+  <text x="36" y="251">5 · 101</text><text x="480" y="251">101 · 5</text>
+  <path d="M114 281H168L412 173H466" fill="none" stroke="#2858bc" stroke-width="2"/>
+  <text x="36" y="287">6 · 110</text><text x="480" y="287">011 · 3</text>
+  <path d="M114 317H168L412 317H466" fill="none" stroke="#018674" stroke-width="2"/>
+  <text x="36" y="323">7 · 111</text><text x="480" y="323">111 · 7</text>
+</svg>
