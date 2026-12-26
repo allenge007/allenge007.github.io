@@ -11,9 +11,16 @@ import stadiumLightClouds from '../assets/photos/stadium-light-clouds.jpg';
 
 export interface PhotoManifestItem {
   src: ImageMetadata;
+  campus?: { key: string; focus: string; mobile: string };
   alt: { zh: string; en: string };
   caption: { zh: string; en: string };
 }
+
+export const campusSettings = {
+  mode: 'fixed',
+  fixed: 'coral',
+  candidates: ['coral', 'blue', 'gold'],
+} satisfies { mode: 'fixed' | 'daily'; fixed: string; candidates: string[] };
 
 export const photos: PhotoManifestItem[] = [
   {
@@ -38,16 +45,19 @@ export const photos: PhotoManifestItem[] = [
   },
   {
     src: campusSunsetGold,
+    campus: { key: 'gold', focus: '50% 49%', mobile: '48% 48%' },
     alt: { zh: '暮色中的校园道路、树木与路灯', en: 'A campus road, trees, and streetlights at dusk' },
     caption: { zh: '校园暮色', en: 'Campus at dusk' },
   },
   {
     src: campusSunsetCoral,
+    campus: { key: 'coral', focus: '50% 47%', mobile: '50% 47%' },
     alt: { zh: '橙红晚霞映照校园道路与教学楼', en: 'A coral sunset over a campus road and teaching building' },
-    caption: { zh: '晚霞把路染暖', en: 'A warmer evening sky' },
+    caption: { zh: '晚霞把路染暖', en: 'Sunset warms the road' },
   },
   {
     src: campusBlueHour,
+    campus: { key: 'blue', focus: '50% 44%', mobile: '54% 48%' },
     alt: { zh: '蓝调时刻的云层与校园建筑', en: 'Clouds and campus buildings during blue hour' },
     caption: { zh: '蓝调时刻', en: 'Blue hour on campus' },
   },

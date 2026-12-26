@@ -1,3 +1,4 @@
+import { photoFocus } from '../campus';
 import { program } from './gl';
 import { cityPin, cityScatter, clamp } from './timing';
 
@@ -9,6 +10,7 @@ uniform bool city;
 uniform float scatter;
 uniform sampler2D paper;
 uniform vec2 crop;
+uniform vec2 center;
 const vec2 pad=vec2(1.16,1.42);
 float localTime(vec2 uv) {
   float edge=city ? .63*uv.y+.28*(1.-uv.x) : .86*(1.-uv.y);
@@ -16,7 +18,6 @@ float localTime(vec2 uv) {
   return 1.60*scatter - .09 - edge - ripple;
 }
 vec4 material(vec2 uv) {
-  vec2 center=vec2(.5,.47);
   vec3 rgb=texture(paper,(uv-center)*crop+center).rgb;
   if(!city) return vec4(rgb,1.);
   // Reconstruct transparent inks. The same CSS blend applies to every frame
@@ -115,12 +116,14 @@ function makePrint(canvas: HTMLCanvasElement, image: HTMLImageElement, city: boo
     const ratio = Math.min(devicePixelRatio || 1, 2, 2480 / Math.max(w, h));
     const width = Math.ceil(w * ratio * 1.16),
       height = Math.ceil(h * ratio * 1.42);
-    if (canvas.width !== width || canvas.height !== height) {
+    if (canvas.width !== width || canvas.height !== height || !canvas.dataset.sized) {
+      canvas.dataset.sized = 'true';
       canvas.width = width;
       canvas.height = height;
       gl.viewport(0, 0, width, height);
       const aspect = image.naturalWidth / image.naturalHeight;
       const cropScale = Math.max(w / aspect, h);
+      gl.uniform2fv(loc('center'), city ? [0.5, 0.47] : photoFocus(image));
       gl.uniform2f(u.crop, w / (aspect * cropScale), h / cropScale);
     }
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -178,6 +181,7 @@ export function mountPrint(host: HTMLElement) {
     print?.dispose();
     print = null;
     canvas.remove();
+    delete canvas.dataset.sized;
     dirty = true;
     amount = -1;
   }

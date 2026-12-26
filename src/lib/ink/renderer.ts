@@ -1,5 +1,6 @@
 import { sample, views, budgets, type View } from './shapes';
 import { pointsPerLane, tracks } from './plates';
+import { photoFocus } from '../campus';
 import { program } from './gl';
 
 export type Bounds = [left: number, top: number, width: number, height: number];
@@ -33,6 +34,8 @@ uniform int toScene;
 uniform bool night;
 uniform sampler2D sunset;
 uniform bool photoReady;
+uniform vec2 anchor;
+uniform float aspect;
 out vec3 ink;
 out float alpha;
 
@@ -192,8 +195,7 @@ void main() {
   }
   if (toScene == PHOTO) {
     float develop = smoothstep(.14,.84,k);
-    vec2 scaled = vec2(.75,1.) * max(rect1.z/.75,rect1.w);
-    vec2 anchor = vec2(.5,.47);
+    vec2 scaled = vec2(aspect,1.) * max(rect1.z/aspect,rect1.w);
     vec2 uv = (p1.xy / vec2(800.,600.) - anchor) * rect1.zw/scaled + anchor;
     if (photoReady) ink = mix(ink,texture(sunset,uv).rgb,develop);
     size += develop * (1.4 + 3.5 * f) * clamp(viewport.x / 1100.,.56,1.6);
@@ -253,10 +255,13 @@ export function createRenderer(canvas: HTMLCanvasElement, mobile: boolean) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   gl.uniform1i(loc('sunset'), 0);
+  gl.uniform1f(loc('aspect'), .75);
   function setPhoto(image: HTMLImageElement) {
     if (!image.naturalWidth || !gl) return;
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    gl.uniform2f(loc('anchor'), ...photoFocus(image));
+    gl.uniform1f(loc('aspect'), image.naturalWidth / image.naturalHeight);
     gl.uniform1i(u.photoReady, 1);
   }
 
