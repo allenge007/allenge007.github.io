@@ -5,10 +5,11 @@ import Icon from './Icon.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const pathname = Astro.url.pathname;
-const isOriginalLanguageNotes = pathname.startsWith('/notes/');
+import { noteGuide } from '../data/note-guide';
+const untranslated = pathname.startsWith('/notes/') && pathname !== '/notes/search/' && !noteGuide(pathname);
 const isNotFound = pathname === '/404/' || pathname === '/404.html';
 const languageHref = locale === 'zh'
-  ? (isNotFound ? '/en/' : (isOriginalLanguageNotes ? '/en/' : `/en${pathname}`))
+  ? (isNotFound ? '/en/' : (untranslated ? '/en/notes/' : `/en${pathname}`))
   : (pathname === '/en/' ? '/' : pathname.replace(/^\/en/, '') || '/');
 const languageLabel = locale === 'zh' ? 'EN' : '中文';
 const languageAria = locale === 'zh' ? 'Switch to English' : '切换到中文';

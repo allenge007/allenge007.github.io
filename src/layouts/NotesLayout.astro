@@ -1,5 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../../site.config';
+import { noteGuide, noteTree } from '../data/note-guide';
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Icon from '../components/Icon.astro';
@@ -15,25 +17,36 @@ import baseline from '../../tests/fixtures/notes-baseline.json';
 import '../styles/notes.css';
 
 interface Props {
+  locale?: Locale;
   entry: CollectionEntry<'notes'>;
   headings: MarkdownHeading[];
   entries: CollectionEntry<'notes'>[];
 }
 
-const { entry, headings, entries } = Astro.props;
+const { entry, headings, entries, locale = 'zh' } = Astro.props;
+const en = locale === 'en';
+const prefix = en ? '/en' : '';
+const labels = en ? {
+  home: 'Notes', search: 'Search notes', contents: 'Contents', onThisPage: 'On this page',
+  previous: 'Previous', next: 'Next', updated: 'Updated', edit: 'Edit', source: 'View source',
+  backToTop: 'Back to top', fontSize: 'Text size',
+} : notesConfig.labels;
+const navigation = noteTree(notesConfig.navigation, locale);
+const guide = noteGuide(entry.data.route);
+const title = en ? guide.title : entry.data.title;
 const pathname = entry.data.route;
 const searchTerms = noteSearchTerms(entry.body ?? '');
 const visibleHeadings = entry.data.toc ? headings.filter((heading) => heading.depth >= 2 && heading.depth <= 4) : [];
-const trail = findNotesTrail(pathname);
-const flatNavigation = flattenNotesNavigation();
-const navIndex = flatNavigation.findIndex((item) => item.href === pathname);
+const trail = findNotesTrail(prefix + pathname, navigation);
+const flatNavigation = flattenNotesNavigation(navigation);
+const navIndex = flatNavigation.findIndex((item) => item.href === prefix + pathname);
 const previous = navIndex > 0 ? flatNavigation[navIndex - 1] : undefined;
 const next = navIndex >= 0 && navIndex < flatNavigation.length - 1 ? flatNavigation[navIndex + 1] : undefined;
 const legacyHeadings = baseline.pages.find((page) => page.route === pathname)?.headings ?? [];
 const hasH1 = headings.some((heading) => heading.depth === 1);
 const sourceUrl = `https://github.com/${notesConfig.repository}/blob/${notesConfig.branch}/${entry.data.sourcePath}`;
 const editUrl = `https://github.com/${notesConfig.repository}/edit/${notesConfig.branch}/${entry.data.sourcePath}`;
-const updated = entry.data.updated?.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
+const updated = entry.data.updated?.toLocaleDateString(en ? 'en-US' : 'zh-CN', { year: 'numeric', month: 'long', day: 'numeric' });
 const isHome = pathname === '/notes/';
 const recent = entries
   .filter((item) => !item.data.noindex && item.data.updated && item.data.route !== pathname)
@@ -43,10 +56,12 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
 ---
 
 <BaseLayout
-  locale="zh"
-  title={entry.data.title}
-  description={entry.data.description}
-  canonicalPath={pathname}
+  locale={locale}
+  title={title}
+  description={guide?.[locale] ?? entry.data.description}
+  alternateLocale={en ? 'zh' : 'en'}
+  alternatePath={guide ? (en ? pathname : '/en' + pathname) : undefined}
+  canonicalPath={prefix + pathname}
   article={!isHome}
   pagefind={false}
   noindex={entry.data.noindex}
@@ -54,9 +69,9 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
   <div class="notes-frame" data-notes-frame>
     <div class="notes-mobile-bar" data-pagefind-ignore>
       <button type="button" data-notes-nav-open aria-controls="notes-sidebar" aria-expanded="false">
-        <Icon name="list" size={17} /> {notesConfig.labels.contents}
+        <Icon name="list" size={17} /> {labels.contents}
       </button>
-      <a href="/notes/search/"><Icon name="search" size={16}/> {notesConfig.labels.search}</a>
+      <a href={prefix + '/notes/search/'}><Icon name="search" size={16}/> {labels.search}</a>
       <details class="notes-mobile-toc">
         <summary>{visibleHeadings.length > 0 ? notesConfig.labels.onThisPage : notesConfig.labels.fontSize}</summary>
         <div class="notes-mobile-popover">
@@ -65,32 +80,32 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
               {visibleHeadings.map((heading) => <li class={`toc-depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
             </ol>
           )}
-          <div class="notes-font-controls notes-font-controls-mobile" role="group" aria-label={notesConfig.labels.fontSize}>
-            <span>{notesConfig.labels.fontSize}</span>
-            <button type="button" data-notes-font="decrease" aria-label="减小 Notes 正文字号">A−</button>
-            <button type="button" data-notes-font="reset" aria-label="恢复 Notes 默认字号">A</button>
-            <button type="button" data-notes-font="increase" aria-label="增大 Notes 正文字号">A+</button>
+          <div class="notes-font-controls notes-font-controls-mobile" role="group" aria-label={labels.fontSize}>
+            <span>{labels.fontSize}</span>
+            <button type="button" data-notes-font="decrease" aria-label={en ? 'Decrease text size' : '减小 Notes 正文字号'}>A−</button>
+            <button type="button" data-notes-font="reset" aria-label={en ? 'Reset text size' : '恢复 Notes 默认字号'}>A</button>
+            <button type="button" data-notes-font="increase" aria-label={en ? 'Increase text size' : '增大 Notes 正文字号'}>A+</button>
           </div>
         </div>
       </details>
     </div>
 
-    <aside id="notes-sidebar" class="notes-sidebar" data-notes-sidebar data-pagefind-ignore aria-label="Notes 目录">
+    <aside id="notes-sidebar" class="notes-sidebar" data-notes-sidebar data-pagefind-ignore aria-label={en ? 'Contents' : 'Notes 目录'}>
       <div class="notes-sidebar-head">
-        <a href="/notes/" class="notes-sidebar-brand">Allenge Notes</a>
-        <button type="button" data-notes-nav-close aria-label="关闭 Notes 目录">×</button>
+        <a href={prefix + '/notes/'} class="notes-sidebar-brand">Allenge Notes</a>
+        <button type="button" data-notes-nav-close aria-label={en ? 'Close contents' : '关闭 Notes 目录'}>×</button>
       </div>
-      <a class="notes-search-link" href="/notes/search/"><Icon name="search" size={16}/>{notesConfig.labels.search}</a>
+      <a class="notes-search-link" href={prefix + '/notes/search/'}><Icon name="search" size={16}/>{labels.search}</a>
       <nav>
-        <NotesNavTree items={notesConfig.navigation} pathname={pathname} />
+        <NotesNavTree items={navigation} pathname={prefix + pathname} />
       </nav>
     </aside>
-    <button class="notes-drawer-scrim" type="button" data-notes-nav-close tabindex="-1" aria-label="关闭 Notes 目录"></button>
+    <button class="notes-drawer-scrim" type="button" data-notes-nav-close tabindex="-1" aria-label={en ? 'Close contents' : '关闭 Notes 目录'}></button>
 
     <div class="notes-main">
-      {!isHome && <nav class="notes-breadcrumbs" aria-label="面包屑" data-pagefind-ignore>
-        <a href="/notes/">Notes</a>
-        {breadcrumb.map((item) => <><span aria-hidden="true">/</span><a href={item.href} aria-current={item.href === pathname ? 'page' : undefined}>{item.title}</a></>)}
+      {!isHome && <nav class="notes-breadcrumbs" aria-label={en ? 'Breadcrumbs' : '面包屑'} data-pagefind-ignore>
+        <a href={prefix + '/notes/'}>Notes</a>
+        {breadcrumb.map((item) => <><span aria-hidden="true">/</span><a href={item.href} aria-current={item.href === prefix + pathname ? 'page' : undefined}>{item.title}</a></>)}
       </nav>}
 
       <article
@@ -101,17 +116,22 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
       >
         <span hidden data-pagefind-filter="kind:notes">notes</span>
         <span hidden data-pagefind-filter={`subject:${entry.data.subject}`}>{entry.data.subject}</span>
-        <span hidden data-pagefind-filter="lang:zh">zh</span>
-        <span hidden data-pagefind-meta="title">{entry.data.title}</span>
+        <span hidden data-pagefind-filter={'lang:' + locale}>{locale}</span>
+        <span hidden data-pagefind-meta="title">{title}</span>
         {searchTerms && <span hidden data-pagefind-weight="0.2">{searchTerms}</span>}
-        {!hasH1 && <h1>{entry.data.title}</h1>}
-        <div class="notes-prose" data-notes-prose>
+        {(en || !hasH1) && <h1>{title}</h1>}
+        {guide && <p class="guide">{guide[locale]} {en && !isHome && <small>Original notes in Chinese</small>}</p>}
+        {trail.at(-1)?.children && <ul class="guide-list">
+          {trail.at(-1)?.children?.map(child => <li><a href={child.href}>{child.title}</a>
+            <span>{noteGuide(child.href.slice(prefix.length))[locale]}</span></li>)}
+        </ul>}
+        <div class="notes-prose" lang="zh-CN" data-notes-prose>
           <slot />
         </div>
 
         {isHome && (
-          <section class="notes-home-panels" aria-label="选择课程">
-            {notesConfig.navigation.flatMap((group) => group.children ?? []).map(course => (
+          <section class="notes-home-panels" aria-label={en ? 'Courses' : '选择课程'}>
+            {navigation.flatMap((group) => group.children ?? []).map(course => (
               <section class="notes-subject">
                 <a href={course.href}><h3>{course.title}</h3><Icon name="right" /></a>
                 <ol>{course.children?.map(child=><li><a href={child.href}>{child.title}</a></li>)}</ol>
@@ -122,12 +142,12 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
 
         {isHome && recent.length > 0 && (
           <section class="notes-recent" data-pagefind-ignore>
-            <h2>最近更新</h2>
+            <h2>{en ? 'Recently updated' : '最近更新'}</h2>
             <ol>
               {recent.map((item) => (
                 <li>
-                  <a href={item.data.route}>{item.data.title}</a>
-                  <time datetime={item.data.updated!.toISOString()}>{item.data.updated!.toLocaleDateString('zh-CN')}</time>
+                  <a href={prefix + item.data.route}>{en ? noteGuide(item.data.route).title : item.data.title}</a>
+                  <time datetime={item.data.updated!.toISOString()}>{item.data.updated!.toLocaleDateString(en ? 'en-US' : 'zh-CN')}</time>
                 </li>
               ))}
             </ol>
@@ -135,44 +155,51 @@ const breadcrumb = trail.length ? trail : (isHome ? [] : [{ title: entry.data.ti
         )}
 
         <footer class="notes-article-footer" data-pagefind-ignore>
-          {updated && <p><span>{notesConfig.labels.updated}</span> <time datetime={entry.data.updated!.toISOString()}>{updated}</time></p>}
+          {updated && <p><span>{labels.updated}</span> <time datetime={entry.data.updated!.toISOString()}>{updated}</time></p>}
           <div>
-            <a href={editUrl}>{notesConfig.labels.edit} ↗</a>
-            <a href={sourceUrl}>{notesConfig.labels.source} ↗</a>
+            <a href={editUrl}>{labels.edit} ↗</a>
+            <a href={sourceUrl}>{labels.source} ↗</a>
           </div>
         </footer>
       </article>
 
       {(previous || next) && (
-        <nav class="notes-pagination" aria-label="Notes 翻页" data-pagefind-ignore>
-          {previous ? <a href={previous.href}><span>{notesConfig.labels.previous}</span><strong>{previous.title}</strong></a> : <span></span>}
-          {next ? <a href={next.href}><span>{notesConfig.labels.next}</span><strong>{next.title}</strong></a> : <span></span>}
+        <nav class="notes-pagination" aria-label={en ? 'Adjacent notes' : 'Notes 翻页'} data-pagefind-ignore>
+          {previous ? <a href={previous.href}><span>{labels.previous}</span><strong>{previous.title}</strong></a> : <span></span>}
+          {next ? <a href={next.href}><span>{labels.next}</span><strong>{next.title}</strong></a> : <span></span>}
         </nav>
       )}
 
       {entry.data.comments && <Giscus pathname={pathname} />}
     </div>
 
-    <aside class="notes-toc" data-pagefind-ignore aria-label="本页目录">
+    <aside class="notes-toc" data-pagefind-ignore aria-label={en ? 'On this page' : '本页目录'}>
       {visibleHeadings.length > 0 && (
         <>
-          <p>{notesConfig.labels.onThisPage}</p>
+          <p>{labels.onThisPage}</p>
           <ol>
             {visibleHeadings.map((heading) => <li class={`toc-depth-${heading.depth}`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
           </ol>
         </>
       )}
-      <div class="notes-font-controls" role="group" aria-label={notesConfig.labels.fontSize}>
-        <span>{notesConfig.labels.fontSize}</span>
-        <button type="button" data-notes-font="decrease" aria-label="减小 Notes 正文字号">A−</button>
-        <button type="button" data-notes-font="reset" aria-label="恢复 Notes 默认字号">A</button>
-        <button type="button" data-notes-font="increase" aria-label="增大 Notes 正文字号">A+</button>
+      <div class="notes-font-controls" role="group" aria-label={labels.fontSize}>
+        <span>{labels.fontSize}</span>
+        <button type="button" data-notes-font="decrease" aria-label={en ? 'Decrease text size' : '减小 Notes 正文字号'}>A−</button>
+        <button type="button" data-notes-font="reset" aria-label={en ? 'Reset text size' : '恢复 Notes 默认字号'}>A</button>
+        <button type="button" data-notes-font="increase" aria-label={en ? 'Increase text size' : '增大 Notes 正文字号'}>A+</button>
       </div>
     </aside>
   </div>
 
-  <button class="notes-back-top" type="button" data-notes-back-top aria-label={notesConfig.labels.backToTop}>↑</button>
+  <button class="notes-back-top" type="button" data-notes-back-top aria-label={labels.backToTop}>↑</button>
 
+  <style>
+    .guide { color: var(--ink-soft); margin-block: 1em; }
+    .guide small { display: block; color: var(--muted); }
+    .guide-list { list-style: none; padding: 0; margin-bottom: 2rem; }
+    .guide-list li { padding-block: .7rem; border-bottom: 1px solid var(--line); }
+    .guide-list span { display: block; color: var(--muted); font-size: .9em; }
+  </style>
   <script is:inline define:vars={{ legacyHeadings }}>
     (() => {
       const prose = document.querySelector('[data-notes-prose]');

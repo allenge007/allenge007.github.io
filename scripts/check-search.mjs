@@ -5,11 +5,13 @@ import { localMatches, suggestions, withFragments } from '../src/lib/search/matc
 
 const output = (path) => readFile(join('dist', path), 'utf8');
 const catalogs = JSON.parse(await output('search/catalog.json'));
-const fft = '/notes/math/signals_and_systems/FFT/';
+const fftPath = '/notes/math/signals_and_systems/FFT/';
 
 for (const locale of ['zh', 'en']) {
   const entries = catalogs[locale];
   const prefix = locale === 'en' ? '/en' : '';
+  const fft = prefix + fftPath;
+  assert.equal(entries.filter(row => row.kind === 'note').length, 35);
   assert.ok(entries.length);
   assert.equal(entries.length, new Set(entries.map((row) => row.url)).size);
   for (const row of entries) {
@@ -65,7 +67,8 @@ for (const locale of ['zh', 'en']) {
   };
   const hit = { url: note, excerpt: section.excerpt, sub_results: [section] };
   const deep = withFragments(entries, [], [hit], 'note', '死锁恢复');
-  assert.equal(deep[0]?.url, section.url);
+  assert.equal(deep[0]?.url, prefix + section.url);
+  assert.ok((await output(prefix + note + 'index.html')).includes('id="' + anchor + '"'));
   assert.ok((await output(note + 'index.html')).includes('id="' + anchor + '"'));
   assert.deepEqual(
     withFragments(
@@ -78,7 +81,7 @@ for (const locale of ['zh', 'en']) {
     [],
   );
 }
-for (const page of ['search/', 'notes/search/', 'en/search/']) {
+for (const page of ['search/', 'notes/search/', 'en/notes/search/', 'en/search/']) {
   assert.match(await output(page + 'index.html'), /pagefind-ui\.js/);
 }
 console.log(

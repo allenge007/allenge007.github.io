@@ -72,7 +72,7 @@ export const siteConfig = {
     },
     {
       label: { zh: '笔记', en: 'Notes' },
-      href: { zh: '/notes/', en: '/notes/' },
+      href: { zh: '/notes/', en: '/en/notes/' },
     },
     {
       label: { zh: '关于', en: 'About' },

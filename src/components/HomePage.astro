@@ -72,13 +72,13 @@ const courses = [
         <section class="section shell" id="notes" aria-labelledby="notes-heading">
           <div class="section-heading">
             <h2 id="notes-heading">{zh ? '课程笔记' : 'Course notes'}{zh && <em lang="en">Course notes</em>}</h2>
-            <a class="text-link heading-link" href="/notes/">
+            <a class="text-link heading-link" href={zh ? "/notes/" : "/en/notes/"}>
               {zh ? '笔记目录' : 'All notes'} <Icon name="right" />
             </a>
           </div>
           <div class="courses">
             {courses.map((course) => (
-              <a href={course.href}>
+              <a href={(zh ? '' : '/en') + course.href}>
                 <span aria-hidden="true">{course.notation}</span>
                 {course[locale]} <Icon name="out" size={17} />
               </a>

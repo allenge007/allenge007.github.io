@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from 'astro:content';
+import NotesLayout from '../../../layouts/NotesLayout.astro';
+import { noteGuide } from '../../../data/note-guide';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('notes', ({ data }) => !data.draft && !data.noindex && !!noteGuide(data.route));
+  return entries.map(entry => ({
+    params: { slug: entry.data.route.slice('/notes/'.length, -1) || undefined },
+    props: { entry, entries },
+  }));
+}
+const { entry, entries } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+<NotesLayout locale="en" entry={entry} headings={headings} entries={entries}>
+  <Content />
+</NotesLayout>

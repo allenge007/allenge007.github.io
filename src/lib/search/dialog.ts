@@ -233,7 +233,7 @@ export function mountSearch(dialog: HTMLDialogElement) {
     search();
   }
 
-  const triggers = 'a[href="/search/"], a[href="/en/search/"], a[href="/notes/search/"]';
+  const triggers = 'a[href="/search/"], a[href="/en/search/"], a[href="/notes/search/"], a[href="/en/notes/search/"]';
   for (const link of document.querySelectorAll<HTMLAnchorElement>(triggers)) {
     link.setAttribute('aria-haspopup', 'dialog');
     link.setAttribute('aria-controls', dialog.id);
@@ -250,7 +250,7 @@ export function mountSearch(dialog: HTMLDialogElement) {
       )
         return;
       event.preventDefault();
-      open(link.pathname === '/notes/search/', link);
+      open(link.pathname.endsWith('/notes/search/'), link);
     });
   }
   for (const button of scopes)
@@ -339,7 +339,7 @@ export function mountSearch(dialog: HTMLDialogElement) {
     )
       return;
     event.preventDefault();
-    open(location.pathname.startsWith('/notes/'));
+    open(location.pathname.includes('/notes/'));
   });
   dismiss.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (event) => {

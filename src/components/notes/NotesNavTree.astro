@@ -18,7 +18,7 @@ const { items, pathname, depth = 0 } = Astro.props;
           <span>{item.title}</span>
           <span aria-hidden="true">⌄</span>
         </summary>
-        <a class="notes-nav-index" href={item.href} aria-current={pathname === item.href ? 'page' : undefined}>概览</a>
+        <a class="notes-nav-index" href={item.href} aria-current={pathname === item.href ? 'page' : undefined}>{pathname.startsWith('/en/') ? 'Overview' : '概览'}</a>
         <Astro.self items={item.children} pathname={pathname} depth={depth + 1} />
       </details>
     </li>

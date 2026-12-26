@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import '../../../../styles/notes.css';
+import '../../../../styles/search.css';
+---
+<BaseLayout locale="en" title="Search notes" description="Find course notes by topic or chapter."
+  canonicalPath="/en/notes/search/" alternatePath="/notes/search/" alternateLocale="zh" pagefind={false}>
+  <section class="notes-search-page shell reading-shell">
+    <a class="back-link" href="/en/notes/">← Course notes</a>
+    <header><h1>Search notes</h1><p>Search by title or topic. The original notes are in Chinese.</p></header>
+    <div id="notes-pagefind-search" class="pagefind-host" aria-live="polite">
+      <noscript>Search requires JavaScript. Browse the <a href="/en/notes/">directory</a>.</noscript>
+    </div>
+  </section>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    addEventListener('DOMContentLoaded', () => {
+      if (!window.PagefindUI) return;
+      const search = new window.PagefindUI({
+        element: '#notes-pagefind-search', showSubResults: true, showImages: false, resetStyles: false,
+      });
+      search.triggerFilters({ kind: 'notes' });
+    });
+  </script>
+</BaseLayout>

@@ -21,7 +21,7 @@ export function normalize(value: string) {
 export function suggestions(catalog: SearchEntry[], scope: Scope) {
   const of = (kind: SearchKind) => catalog.filter((item) => item.kind === kind && !item.teaser);
   if (scope === 'note') {
-    const subjects = of('note').filter((entry) => /^\/notes\/(math|cs)\/[^/]+\/$/.test(entry.url));
+    const subjects = of('note').filter((entry) => /^\/(en\/)?notes\/(math|cs)\/[^/]+\/$/.test(entry.url));
     return subjects.length ? subjects : of('note').slice(0, 4);
   }
   if (scope !== 'all') return of(scope).slice(0, 5);
@@ -111,7 +111,7 @@ export function withFragments(
       section &&
       entry.kind !== 'page' &&
       !normalize(entry.title).includes(term) &&
-      fragment.url.split('#')[0] === entry.url
+      (entry.kind === 'note' || fragment.url.split('#')[0] === entry.url)
         ? section
         : null;
     const hash = heading ? heading.url.slice(heading.url.indexOf('#')) : '';

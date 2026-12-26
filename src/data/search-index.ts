@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { notesConfig, type NoteNavItem } from '../../notes.config';
 import { siteConfig, type Locale } from '../../site.config';
+import { noteGuide } from './note-guide';
 import { localPost } from './posts';
 import { orderProjects } from './studies';
 import type { SearchEntry } from '../lib/search/catalog';
@@ -152,12 +153,13 @@ async function buildIndex(locale: Locale): Promise<SearchEntry[]> {
       .filter(([base]) => url.startsWith(base))
       .flatMap(([, terms]) => terms);
     const isFft = /\/FFT\/$/i.test(url);
-    const hierarchy = [...ancestors, item.title];
+    const guide = noteGuide(url);
+    const hierarchy = [...ancestors, item.title, guide.title, guide.en, guide.zh];
     entries.push({
-      url,
-      title: item.title,
+      url: prefix + url,
+      title: locale === 'en' ? guide.title : item.title,
       kind: 'note',
-      summary: ancestors.join(' · '),
+      summary: guide[locale] + (locale === 'en' ? ' (In Chinese)' : ''),
       keywords: keywords([
         isFft ? 'FFT Fast Fourier Transform Fourier 傅里叶 傅立叶' : undefined,
         ...hierarchy,
