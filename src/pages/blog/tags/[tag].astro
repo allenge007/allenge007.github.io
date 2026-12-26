@@ -12,8 +12,8 @@ export async function getStaticPaths() {
 const { tag, posts } = Astro.props;
 posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 ---
-<BaseLayout locale="zh" title={`#${tag}`} description={`标签“${tag}”下的文章。`}>
-  <PageIntro locale="zh" kicker="Tag / 标签" title={`#${tag}`} description={`共 ${posts.length} 篇文章，保留原始写作语言。`} />
+<BaseLayout locale="zh" alternateLocale="en" alternatePath={`/en/blog/tags/${encodeURIComponent(tag)}/`} title={`#${tag}`} description={`标签“${tag}”下的文章。`}>
+  <PageIntro locale="zh" kicker="Tag / 标签" title={`#${tag}`} description={`共 ${posts.length} 篇文章。`} />
   <section class="listing-section shell post-listing" aria-label={`标签 ${tag} 的文章`}>
     {posts.map((post) => <PostCard post={post} locale="zh" />)}
   </section>

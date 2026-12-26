@@ -34,7 +34,11 @@ for (const locale of ['zh', 'en']) {
   assert.equal(find('Protein Studio', 'project')[0]?.url, prefix + '/projects/protein-studio/');
   assert.equal(find('FFT', 'note')[0]?.url, fft);
   assert.ok(find('傅里叶', 'note').some((row) => row.url === fft));
-  assert.equal(find('期末周', 'post')[0]?.url, '/blog/2026/01/15/2026.1.15/');
+  for (const query of ['期末周', 'Surviving finals week']) {
+    assert.equal(find(query, 'post')[0]?.url, prefix + '/blog/2026/01/15/2026.1.15/');
+  }
+  assert.equal(find('takeout', 'post')[0]?.url, prefix + '/blog/2025/06/12/waimai/');
+  assert.ok(!suggestions(entries, 'post').some(row => row.url.includes('/waimai/')));
   assert.deepEqual(find('Horon', 'post'), []);
   assert.deepEqual(find('   '), []);
   assert.ok(suggestions(entries, 'note').every((row) => row.kind === 'note'));

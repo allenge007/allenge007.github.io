@@ -43,7 +43,7 @@ const socialLabel = shareImage ? fullTitle : siteConfig.title[locale];
 const measurementId = siteConfig.analytics.googleMeasurementId;
 const productionOrigin = siteConfig.url;
 const searchKind = /^\/(en\/)?projects\/[^/]+\/$/.test(canonicalPath)
-  ? 'project' : article && canonicalPath.startsWith('/blog/') ? 'post' : undefined;
+  ? 'project' : article && /^\/(en\/)?blog\//.test(canonicalPath) ? 'post' : undefined;
 ---
 
 <!doctype html>

@@ -1,0 +1,11 @@
+---
+slug: 2025/05/23/myfirst
+---
+
+import { Picture } from 'astro:assets';
+import afterRain from '../../assets/photos/after-rain.jpg';
+import mayRain from '../../assets/photos/may-rain.jpg';
+
+<Picture src={afterRain} alt="A street as the sky clears after the rain" widths={[720, 1080, 1560]} sizes="(max-width: 860px) 92vw, 780px" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" data-fallback-image />
+
+<Picture src={mayRain} alt="Another street in the rain" widths={[720, 1080, 1560]} sizes="(max-width: 860px) 92vw, 780px" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" data-fallback-image />

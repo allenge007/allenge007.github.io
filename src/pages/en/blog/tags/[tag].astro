@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PageIntro from '../../../../components/PageIntro.astro';
+import PostCard from '../../../../components/PostCard.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const tags = new Map(posts.flatMap(({ data }) => data.tags.map((key, i) => [key, data.en.tags[i]] as const)));
+  return [...tags].map(([key, tag]) => ({
+    params: { tag: key },
+    props: { key, tag, posts: posts.filter(post => post.data.tags.includes(key)) },
+  }));
+}
+const { key, tag, posts } = Astro.props;
+posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<BaseLayout locale="en" title={'#' + tag} description={'Writing tagged ' + tag}
+  alternateLocale="zh" alternatePath={`/blog/tags/${encodeURIComponent(key)}/`}>
+  <PageIntro locale="en" kicker="Tag" title={'#' + tag} description={posts.length === 1 ? '1 post' : posts.length + ' posts'} />
+  <section class="listing-section shell post-listing" aria-label={'Writing tagged ' + tag}>
+    {posts.map(post => <PostCard post={post} locale="en" />)}
+  </section>
+</BaseLayout>

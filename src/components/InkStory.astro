@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { siteConfig, profileContent, type Locale } from '../../site.config';
+import { localPost, blogPath } from '../data/posts';
 import Icon from './Icon.astro';
 import InkDrawing from './InkDrawing.astro';
 import { projectHeading } from '../data/studies';
@@ -9,10 +10,12 @@ import campus from '../assets/photos/campus-sunset-coral.jpg';
 
 interface Props {
   locale: Locale;
+  essay?: CollectionEntry<'posts'>;
   mode: 'home' | 'detail';
   projects: CollectionEntry<'projects'>[];
 }
-const { locale, mode, projects } = Astro.props;
+const { locale, mode, projects, essay } = Astro.props;
+const journal = essay && localPost(essay, locale);
 const zh = locale === 'zh';
 const detail = mode === 'detail';
 const index = zh ? '/projects/' : '/en/projects/';
@@ -74,12 +77,12 @@ const items = projects.map(({ data }) => ({
   {!detail && (
     <section class="scene life" data-view="dusk" id="campus" aria-labelledby="dusk-title">
       <div class="shell evening" data-copy>
-        <div class="evening-quote">
-          <p class="section-kicker">{zh ? '校园随笔' : 'Campus journal'}<span aria-hidden="true"></span>2026.01.15</p>
-          <h2 id="dusk-title">{zh ? '期末周生存报告' : 'Surviving finals week'}</h2>
-          <blockquote>{zh ? '趁着记忆还没被大脑自动清理，锐评一下本学期的科目，不吐不快。' : 'Before my brain clears its cache, I need to get a few things off my chest about this semester’s courses.'}</blockquote>
-          <a class="text-link" href="/blog/2026/01/15/2026.1.15/">{zh ? '读这篇随笔' : 'Read in Chinese'}<Icon name="right" size={20}/></a>
-        </div>
+        {journal && <div class="evening-quote">
+          <p class="section-kicker">{zh ? '校园随笔' : 'Campus journal'}<span aria-hidden="true"></span>{journal.date.toISOString().slice(0, 10).replaceAll('-', '.')}</p>
+          <h2 id="dusk-title">{journal.title}</h2>
+          <blockquote>{journal.campusQuote?.[locale]}</blockquote>
+          <a class="text-link" href={blogPath(locale) + journal.slug + '/'}>{zh ? '读这篇随笔' : 'Read the essay'}<Icon name="right" size={20}/></a>
+        </div>}
       </div>
       <div class="sunset" data-drawing data-wide data-scatter="evening" aria-hidden="true">
         <Image src={campus} widths={[640,1024,1440,1920]} sizes="100vw" format="webp" quality={89} alt="" loading="lazy" decoding="async" data-campus />

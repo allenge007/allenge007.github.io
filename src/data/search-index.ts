@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { notesConfig, type NoteNavItem } from '../../notes.config';
 import { siteConfig, type Locale } from '../../site.config';
+import { localPost } from './posts';
 import { orderProjects } from './studies';
 import type { SearchEntry } from '../lib/search/catalog';
 
@@ -136,11 +137,12 @@ async function buildIndex(locale: Locale): Promise<SearchEntry[]> {
     );
   for (const post of visiblePosts) {
     entries.push({
-      url: route(`/blog/${post.data.slug}`),
-      title: post.data.title,
-      summary: post.data.description,
+      url: route(`${prefix}/blog/${post.data.slug}`),
+      title: localPost(post, locale).title,
+      summary: localPost(post, locale).description,
+      teaser: post.data.teaser,
       kind: 'post',
-      keywords: keywords(post.data.tags),
+      keywords: keywords([post.data.title, post.data.en.title, ...post.data.tags, ...post.data.en.tags, post.data.description, post.data.en.description]),
     });
   }
 

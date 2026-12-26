@@ -1,7 +1,12 @@
 ---
 slug: 2025/06/12/waimai
-title: 大学城外卖品鉴
-description: 尝过的外卖与一份完全主观的评分，随点随更。
+title: 大学城外卖品鉴（预告）
+description: 当时只写了个开头，还没有菜品和评分。
+teaser: true
+en:
+  title: University Town takeout (preview)
+  description: Just the opening lines so far. No dishes or ratings yet.
+  tags: [Tasting notes, Life]
 date: 2025-06-12
 lang: zh
 tags: [品鉴, 生活]

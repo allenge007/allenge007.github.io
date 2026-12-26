@@ -5,12 +5,12 @@ import PageIntro from '../../../components/PageIntro.astro';
 import PostCard from '../../../components/PostCard.astro';
 
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+const tags = new Map(posts.flatMap(({ data }) => data.tags.map((key, i) => [key, data.en.tags[i]] as const)));
 ---
-<BaseLayout locale="en" title="Writing" description="Technical writing, coursework, and everyday notes, kept in their original language." alternatePath="/blog/" alternateLocale="zh">
-  <PageIntro locale="en" kicker="Journal" title="Writing" description="Finals, takeout and the occasional Guangzhou downpour. Each piece is in its original language." />
+<BaseLayout locale="en" title="Writing" description="Essays and photographs from campus in Guangzhou." alternatePath="/blog/" alternateLocale="zh">
+  <PageIntro locale="en" kicker="Journal" title="Writing" description="A few thoughts after finals and photographs of Guangzhou before and after the rain." />
   <nav class="tag-cloud shell" aria-label="Post tags">
-    {tags.map((tag) => <a href={`/blog/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}
+    {[...tags].map(([key, tag]) => <a href={`/en/blog/tags/${encodeURIComponent(key)}/`}>#{tag}</a>)}
   </nav>
   <section class="listing-section shell post-listing" aria-label="Post list">
     {posts.map((post) => <PostCard post={post} locale="en" />)}

@@ -1,0 +1,16 @@
+---
+slug: 2025/06/11/weather
+---
+
+import { Picture } from 'astro:assets';
+import cloudBreak from '../../assets/photos/cloud-break.jpg';
+import juneRain from '../../assets/photos/june-rain.jpg';
+import juneClearing from '../../assets/photos/june-clearing.jpg';
+
+I’d just got out of operating systems lab when the skies opened. 😓
+
+<Picture src={cloudBreak} alt="Blue sky between the clouds" widths={[720, 1080, 1560]} sizes="(max-width: 860px) 92vw, 780px" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" data-fallback-image />
+
+<Picture src={juneRain} alt="A street in the downpour" widths={[720, 1080, 1560]} sizes="(max-width: 860px) 92vw, 780px" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" data-fallback-image />
+
+<Picture src={juneClearing} alt="The sky clearing after the rain" widths={[720, 1080, 1560]} sizes="(max-width: 860px) 92vw, 780px" formats={['avif', 'webp']} fallbackFormat="webp" loading="lazy" data-fallback-image />

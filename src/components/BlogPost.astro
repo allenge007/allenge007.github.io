@@ -2,17 +2,20 @@
 import { Picture } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../../site.config';
+import { localPost, blogPath } from '../data/posts';
 import { resolvePostCover } from '../data/content-images';
 import '../styles/reading.css';
 
 interface Props {
   post: CollectionEntry<'posts'>;
   Content: any;
+  locale: Locale;
+  anchors: string[][];
   previous?: CollectionEntry<'posts'>;
   next?: CollectionEntry<'posts'>;
 }
-const { post, Content, previous, next } = Astro.props;
-const locale: Locale = post.data.lang;
+const { post: original, Content, previous, next, locale, anchors } = Astro.props;
+const post = { data: localPost(original, locale) };
 const cover = resolvePostCover(post.data.cover);
 // These early photo essays repeat their cover as the first image in the body.
 // Let the body keep its original place in the sequence and avoid showing it twice.
@@ -25,10 +28,10 @@ const date = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
 <article class="blog-post shell reading-shell">
   <header class="post-header">
     <a class="back-link" href={locale === 'zh' ? '/blog/' : '/en/blog/'}>← {locale === 'zh' ? '返回文章' : 'Back to writing'}</a>
-    <div class="post-header-meta"><time datetime={post.data.date.toISOString()}>{date}</time><span>{post.data.lang.toUpperCase()}</span></div>
+    <div class="post-header-meta"><time datetime={post.data.date.toISOString()}>{date}</time><span>{locale.toUpperCase()}</span></div>
     <h1>{post.data.title}</h1>
     <p>{post.data.description}</p>
-    <ul class="tag-list post-tags">{post.data.tags.map((tag) => <li><a href={`/blog/tags/${encodeURIComponent(tag)}/`}>#{tag}</a></li>)}</ul>
+    <ul class="tag-list post-tags">{post.data.tags.map((tag, i) => <li><a href={`${blogPath(locale)}tags/${encodeURIComponent(original.data.tags[i])}/`}>#{tag}</a></li>)}</ul>
   </header>
   {cover && !coverIsInBody && (
     <figure class="post-cover" data-image-shell>
@@ -46,12 +49,12 @@ const date = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-US', {
       {post.data.coverCaption && <figcaption>{post.data.coverCaption}</figcaption>}
     </figure>
   )}
-  <div class="prose">
+  <div class="prose" data-translations={JSON.stringify(anchors)}>
     <Content />
   </div>
   {(previous || next) && <nav class="post-neighbors" aria-label={locale === 'zh' ? '相邻文章' : 'Adjacent essays'}>
-    {previous ? <a href={`/blog/${previous.data.slug}/`} rel="prev"><span>{locale === 'zh' ? '上一篇' : 'Previous'}</span><strong>{previous.data.title}</strong></a> : <span />}
-    {next ? <a href={`/blog/${next.data.slug}/`} rel="next"><span>{locale === 'zh' ? '下一篇' : 'Next'}</span><strong>{next.data.title}</strong></a> : <span />}
+    {previous ? <a href={`${blogPath(locale)}${previous.data.slug}/`} rel="prev"><span>{locale === 'zh' ? '上一篇' : 'Previous'}</span><strong>{localPost(previous, locale).title}</strong></a> : <span />}
+    {next ? <a href={`${blogPath(locale)}${next.data.slug}/`} rel="next"><span>{locale === 'zh' ? '下一篇' : 'Next'}</span><strong>{localPost(next, locale).title}</strong></a> : <span />}
   </nav>}
 </article>
 

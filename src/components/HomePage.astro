@@ -30,7 +30,7 @@ const courses = [
   { zh: '人工智能', en: 'Artificial intelligence', href: '/notes/cs/ai/', notation: 'Σ' },
 ];
 ---
-<InkStory locale={locale} projects={flags.projects ? featured : []} mode="home" />
+<InkStory locale={locale} essay={posts.find(({ data }) => data.campusQuote && !data.teaser)} projects={flags.projects ? featured : []} mode="home" />
 
 <div class="journal-body">
   <nav class="directory shell" aria-label={zh ? '继续浏览' : 'Explore further'}>
@@ -59,7 +59,7 @@ const courses = [
       </div>
       <div class="writing-grid">
         <div class="post-listing">
-          {posts.slice(0, 4).map((post) => <PostCard post={post} locale={locale} compact />)}
+          {posts.filter(({ data }) => !data.teaser).slice(0, 4).map((post) => <PostCard post={post} locale={locale} compact />)}
         </div>
         {flags.photos && <PhotosBand locale={locale} />}
       </div>

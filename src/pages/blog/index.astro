@@ -7,8 +7,8 @@ import PostCard from '../../components/PostCard.astro';
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
 ---
-<BaseLayout locale="zh" title="写作" description="技术、课程与生活随笔；每篇文章保留最初的语言。" alternatePath="/en/blog/" alternateLocale="en">
-  <PageIntro locale="zh" kicker="Writing" title="写作" description="从期末周的课程复盘，到大学城的外卖和六月的阵雨。" />
+<BaseLayout locale="zh" title="写作" description="课程与校园生活，中英文随笔和图记。" alternatePath="/en/blog/" alternateLocale="en">
+  <PageIntro locale="zh" kicker="Writing" title="写作" description="期末考后的几句牢骚，还有广州雨前雨后的照片。" />
   <nav class="tag-cloud shell" aria-label="文章标签">
     {tags.map((tag) => <a href={`/blog/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>)}
   </nav>

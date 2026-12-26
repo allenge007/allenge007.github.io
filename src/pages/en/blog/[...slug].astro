@@ -1,0 +1,13 @@
+---
+import { postPaths, translatedPost } from '../../../data/posts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogPost from '../../../components/BlogPost.astro';
+
+export const getStaticPaths = postPaths;
+const { post, previous, next } = Astro.props;
+const view = await translatedPost(post, 'en');
+---
+<BaseLayout locale="en" title={post.data.en.title} description={post.data.en.description} article
+  canonicalPath={`/en/blog/${post.data.slug}/`} alternatePath={`/blog/${post.data.slug}/`} alternateLocale="zh">
+  <BlogPost post={post} locale="en" {...view} previous={previous} next={next} />
+</BaseLayout>

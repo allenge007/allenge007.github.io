@@ -6,4 +6,5 @@ export interface SearchEntry {
   kind: SearchKind;
   keywords?: string;
   summary?: string;
+  teaser?: boolean;
 }

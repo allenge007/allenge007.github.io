@@ -59,7 +59,7 @@ const projects = defineCollection({
 });
 
 const posts = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/posts' }),
   schema: z.object({
       slug: z.string(),
       title: z.string(),
@@ -69,6 +69,15 @@ const posts = defineCollection({
       lang: z.enum(['zh', 'en']),
       tags: z.array(z.string()).default([]),
       draft: z.boolean().default(false),
+      en: z.object({
+        title: z.string().min(1),
+        description: z.string().min(1),
+        tags: z.array(z.string()),
+        coverAlt: z.string().optional(),
+        coverCaption: z.string().optional(),
+      }),
+      teaser: z.boolean().default(false),
+      campusQuote: localized.optional(),
       cover: z.enum(['after-rain', 'cloud-break']).optional(),
       coverAlt: z.string().optional(),
       coverCaption: z.string().optional(),
@@ -101,4 +110,8 @@ const reports = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/reports' }),
 });
 
-export const collections = { projects, reports, posts, notes };
+const essays = defineCollection({
+  loader: glob({ pattern: '*.{md,mdx}', base: './src/content/essays' }),
+});
+
+export const collections = { projects, reports, posts, essays, notes };

@@ -19,7 +19,7 @@ export function normalize(value: string) {
 }
 
 export function suggestions(catalog: SearchEntry[], scope: Scope) {
-  const of = (kind: SearchKind) => catalog.filter((item) => item.kind === kind);
+  const of = (kind: SearchKind) => catalog.filter((item) => item.kind === kind && !item.teaser);
   if (scope === 'note') {
     const subjects = of('note').filter((entry) => /^\/notes\/(math|cs)\/[^/]+\/$/.test(entry.url));
     return subjects.length ? subjects : of('note').slice(0, 4);
